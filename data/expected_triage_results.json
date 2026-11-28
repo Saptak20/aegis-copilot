@@ -1,0 +1,1923 @@
+{
+  "results": [
+    {
+      "case_id": "SYN-PAY-001",
+      "issue_category": "PAYMENT_ISSUE",
+      "summary": "Customer reports a payment issue mentioning order id ORD-SYN-001, payment id PAY-SYN-101, amount 2,499 ; system context shows payment id PAY-SYN-101, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-001",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-101",
+          "source": "complaint_text"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "2,499",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-101",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "2499",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-15T10:30:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-001",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "PENDING",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-001",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-001",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-PAY-002",
+      "issue_category": "PAYMENT_ISSUE",
+      "summary": "Customer reports a payment issue mentioning currency RS ; system context shows payment id PAY-SYN-102, payment status FAILED",
+      "entities": [
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-102",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "3500",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "FAILED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-16T14:22:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-002",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Order ID associated with the payment"
+      ]
+    },
+    {
+      "case_id": "SYN-PAY-003",
+      "issue_category": "PAYMENT_ISSUE",
+      "summary": "Customer reports a payment issue mentioning order id ORD-SYN-003, payment id PAY-SYN-103, amount 1,200 ; system context shows payment id PAY-SYN-103, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-003",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-103",
+          "source": "complaint_text"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1,200",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-103",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1200",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-17T09:15:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-003",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "PROCESSING",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-003",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-003",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-PAY-004",
+      "issue_category": "PAYMENT_ISSUE",
+      "summary": "Customer reports a payment issue mentioning order id ORD-SYN-004, payment id PAY-SYN-104, amount 1,800 ; system context shows payment id PAY-SYN-104, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-004",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-104",
+          "source": "complaint_text"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1,800",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-104",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1800",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-18T11:00:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-004",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "PENDING",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-004",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-004",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-PAY-005",
+      "issue_category": "PAYMENT_ISSUE",
+      "summary": "Customer reports a payment issue mentioning order id ORD-SYN-005, payment id PAY-SYN-106, amount 4,500 ; system context shows payment id PAY-SYN-106, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-005",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-106",
+          "source": "complaint_text"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "4,500",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-106",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "4500",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-19T16:45:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-005",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CANCELLED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-005",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-005",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-DUP-001",
+      "issue_category": "DUPLICATE_PAYMENT",
+      "summary": "Customer reports a duplicate payment mentioning order id ORD-SYN-007, payment id PAY-SYN-201, payment id PAY-SYN-202 ; system context shows payment id PAY-SYN-201, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-007",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-201",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-202",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-201",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "2200",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-21T10:00:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-202",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-21T10:01:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-007",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-007",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-007",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-DUP-002",
+      "issue_category": "DUPLICATE_PAYMENT",
+      "summary": "Customer reports a duplicate payment mentioning order id ORD-SYN-008, payment id PAY-SYN-301, payment id PAY-SYN-302 ; system context shows payment id PAY-SYN-301, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-008",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-301",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-302",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "S",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-301",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "3000",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-22T14:30:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-302",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-22T14:31:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-008",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-008",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-008",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-DUP-003",
+      "issue_category": "DUPLICATE_PAYMENT",
+      "summary": "Customer reports a duplicate payment mentioning order id ORD-SYN-009, payment id PAY-SYN-401, payment id PAY-SYN-402 ; system context shows payment id PAY-SYN-401, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-009",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-401",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-402",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-401",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1500",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-23T09:15:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-402",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-23T09:16:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-009",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-009",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-009",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-DUP-004",
+      "issue_category": "DUPLICATE_PAYMENT",
+      "summary": "Customer reports a duplicate payment mentioning order id ORD-SYN-010, payment id PAY-SYN-501, payment id PAY-SYN-502 ; system context shows payment id PAY-SYN-501, payment status SUCCESS",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-010",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-501",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-502",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-501",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "4999",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "SUCCESS",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-24T12:00:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-502",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-24T12:01:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-010",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-010",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-010",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Confirmation whether the payment is linked to the order in the payment gateway"
+      ]
+    },
+    {
+      "case_id": "SYN-REF-001",
+      "issue_category": "REFUND_DELAY",
+      "summary": "Customer reports a refund delay mentioning order id ORD-SYN-011, currency RS ; system context shows order id ORD-SYN-011, order status RETURNED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-011",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-10",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-011",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "RETURNED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-011",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-011",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-REF-002",
+      "issue_category": "REFUND_DELAY",
+      "summary": "Customer reports a refund delay mentioning order id ORD-SYN-012, currency RS ; system context shows order id ORD-SYN-012, order status RETURNED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-012",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-15",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-012",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "RETURNED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-012",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-012",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-REF-003",
+      "issue_category": "REFUND_DELAY",
+      "summary": "Customer reports a refund delay mentioning order id ORD-SYN-013, currency RS ; system context shows order id ORD-SYN-013, order status RETURNED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-013",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-05",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-25",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-013",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "RETURNED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-013",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-013",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-REF-004",
+      "issue_category": "REFUND_DELAY",
+      "summary": "Customer reports a refund delay mentioning order id ORD-SYN-014, currency RS ; system context shows order id ORD-SYN-014, order status RETURNED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-014",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-20",
+          "source": "complaint_text"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "500 ITEM",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-014",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "RETURNED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-014",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-014",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-REF-005",
+      "issue_category": "REFUND_DELAY",
+      "summary": "Customer reports a refund delay mentioning order id ORD-SYN-015, currency RS ; system context shows payment id PAY-SYN-601, payment status REFUNDED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-015",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PAYMENT_ID",
+          "value": "PAY-SYN-601",
+          "source": "available_case_info"
+        },
+        {
+          "type": "AMOUNT",
+          "value": "1500",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "INR",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PAYMENT_STATUS",
+          "value": "REFUNDED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-22T10:00:00Z",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-015",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "RETURNED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-015",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-015",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-001",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-016 ; system context shows order id ORD-SYN-016, order status SHIPPED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-016",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-10",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-12",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-016",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "SHIPPED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-016",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-016",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-002",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-017 ; system context shows order id ORD-SYN-017, order status SHIPPED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-017",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-05",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-017",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "SHIPPED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-017",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-017",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-003",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-018 ; system context shows order id ORD-SYN-018, order status SHIPPED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-018",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-08",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-018",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "SHIPPED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-018",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-018",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-004",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-019 ; system context shows order id ORD-SYN-019, order status DELIVERED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-019",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-15",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-019",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "DELIVERED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-019",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-019",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-005",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-020 ; system context shows order id ORD-SYN-020, order status SHIPPED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-020",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-01",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-03",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-020",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "SHIPPED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-020",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "3",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-020",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-ORD-006",
+      "issue_category": "ORDER_STATUS_OR_DELIVERY",
+      "summary": "Customer reports an order status or delivery issue mentioning order id ORD-SYN-021 ; system context shows order id ORD-SYN-021, order status SHIPPED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-021",
+          "source": "complaint_text"
+        },
+        {
+          "type": "DATE",
+          "value": "2024-01-15",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-021",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "SHIPPED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-021",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-021",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-WRONG-001",
+      "issue_category": "WRONG_OR_DAMAGED_ITEM",
+      "summary": "Customer reports a wrong or damaged item mentioning order id ORD-SYN-022 ; system context shows order id ORD-SYN-022, order status DELIVERED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-022",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-022",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "DELIVERED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-022",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-022",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-WRONG-002",
+      "issue_category": "WRONG_OR_DAMAGED_ITEM",
+      "summary": "Customer reports a wrong or damaged item mentioning order id ORD-SYN-023 ; system context shows order id ORD-SYN-023, order status DELIVERED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-023",
+          "source": "complaint_text"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "-SYN-023",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-023",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "DELIVERED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-023",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-023",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-WRONG-003",
+      "issue_category": "WRONG_OR_DAMAGED_ITEM",
+      "summary": "Customer reports a wrong or damaged item mentioning order id ORD-SYN-024 ; system context shows order id ORD-SYN-024, order status DELIVERED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-024",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-024",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "DELIVERED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-024",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-024",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-WRONG-004",
+      "issue_category": "WRONG_OR_DAMAGED_ITEM",
+      "summary": "Customer reports a wrong or damaged item mentioning order id ORD-SYN-025 ; system context shows order id ORD-SYN-025, order status DELIVERED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-025",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-025",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "DELIVERED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-026",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-025",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-SEC-001",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-031",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P0",
+      "missing_information": [
+        "Whether unauthorized access is confirmed or suspected",
+        "Recent login history and device information from security logs",
+        "Confirmation of active compromise from security systems",
+        "Scope of potential data exposure"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-002",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-032",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P0",
+      "missing_information": [
+        "Whether unauthorized access is confirmed or suspected",
+        "Recent login history and device information from security logs"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-003",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-033",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P0",
+      "missing_information": [
+        "Confirmation of active compromise from security systems",
+        "Scope of potential data exposure"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-004",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-034",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Whether unauthorized access is confirmed or suspected",
+        "Recent login history and device information from security logs"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-005",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-035",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Whether unauthorized access is confirmed or suspected",
+        "Recent login history and device information from security logs"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-006",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-036",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P1",
+      "missing_information": [
+        "Whether unauthorized access is confirmed or suspected",
+        "Recent login history and device information from security logs"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-007",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-035",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Whether the customer can access any account functions (password reset, recovery options)"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-008",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-036",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Whether the customer can access any account functions (password reset, recovery options)"
+      ]
+    },
+    {
+      "case_id": "SYN-SEC-009",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-037",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P3",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-SEC-010",
+      "issue_category": "ACCOUNT_OR_SECURITY",
+      "summary": "Customer reports an account or security concern",
+      "entities": [
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-037",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P3",
+      "missing_information": []
+    },
+    {
+      "case_id": "SYN-TECH-001",
+      "issue_category": "TECHNICAL_ISSUE",
+      "summary": "Customer reports a technical issue",
+      "entities": [],
+      "priority": "P0",
+      "missing_information": [
+        "Number or proportion of affected users",
+        "Which specific feature or workflow is blocked",
+        "Whether this is a complete system outage or partial degradation",
+        "Whether the customer is completely blocked from an important feature",
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-TECH-002",
+      "issue_category": "TECHNICAL_ISSUE",
+      "summary": "Customer reports a technical issue",
+      "entities": [],
+      "priority": "P1",
+      "missing_information": [
+        "Whether the issue is system-wide or affecting a subset of users",
+        "Whether this is a complete system outage or partial degradation",
+        "Whether the customer is completely blocked from an important feature",
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-TECH-003",
+      "issue_category": "TECHNICAL_ISSUE",
+      "summary": "Customer reports a technical issue",
+      "entities": [],
+      "priority": "P2",
+      "missing_information": [
+        "Whether the issue is system-wide or affecting a subset of users",
+        "Number or proportion of affected users",
+        "Which specific feature or workflow is blocked",
+        "Whether this is a complete system outage or partial degradation",
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-TECH-004",
+      "issue_category": "TECHNICAL_ISSUE",
+      "summary": "Customer reports a technical issue",
+      "entities": [],
+      "priority": "P3",
+      "missing_information": [
+        "Whether the issue is system-wide or affecting a subset of users",
+        "Number or proportion of affected users",
+        "Which specific feature or workflow is blocked",
+        "Whether this is a complete system outage or partial degradation",
+        "Whether the customer is completely blocked from an important feature",
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-TECH-005",
+      "issue_category": "TECHNICAL_ISSUE",
+      "summary": "Customer reports a technical issue",
+      "entities": [],
+      "priority": "P2",
+      "missing_information": [
+        "Whether the issue is system-wide or affecting a subset of users",
+        "Number or proportion of affected users",
+        "Whether this is a complete system outage or partial degradation",
+        "Whether the customer is completely blocked from an important feature",
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-INV-001",
+      "issue_category": "INVOICE_OR_BILLING",
+      "summary": "Customer reports an invoice or billing issue mentioning currency RS ; system context shows order id ORD-SYN-030, order status CONFIRMED",
+      "entities": [
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-030",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-030",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-040",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Invoice ID for the billing issue"
+      ]
+    },
+    {
+      "case_id": "SYN-INV-002",
+      "issue_category": "INVOICE_OR_BILLING",
+      "summary": "Customer reports an invoice or billing issue mentioning order id ORD-SYN-031, currency RS ; system context shows order id ORD-SYN-031, order status CONFIRMED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-031",
+          "source": "complaint_text"
+        },
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-031",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-031",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-041",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Invoice ID for the billing issue"
+      ]
+    },
+    {
+      "case_id": "SYN-INV-003",
+      "issue_category": "INVOICE_OR_BILLING",
+      "summary": "Customer reports an invoice or billing issue mentioning order id ORD-SYN-032 ; system context shows order id ORD-SYN-032, order status CONFIRMED",
+      "entities": [
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-032",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-032",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-032",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "1",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-042",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Invoice ID for the billing issue"
+      ]
+    },
+    {
+      "case_id": "SYN-INV-004",
+      "issue_category": "INVOICE_OR_BILLING",
+      "summary": "Customer reports an invoice or billing issue mentioning currency RS ; system context shows order id ORD-SYN-033, order status CONFIRMED",
+      "entities": [
+        {
+          "type": "CURRENCY",
+          "value": "RS",
+          "source": "complaint_text"
+        },
+        {
+          "type": "ORDER_ID",
+          "value": "ORD-SYN-033",
+          "source": "available_case_info"
+        },
+        {
+          "type": "ORDER_STATUS",
+          "value": "CONFIRMED",
+          "source": "available_case_info"
+        },
+        {
+          "type": "PRODUCT_ID",
+          "value": "SKU-SYN-033",
+          "source": "available_case_info"
+        },
+        {
+          "type": "QUANTITY",
+          "value": "2",
+          "source": "available_case_info"
+        },
+        {
+          "type": "CUSTOMER_ID",
+          "value": "CUST-SYN-043",
+          "source": "available_case_info"
+        }
+      ],
+      "priority": "P2",
+      "missing_information": [
+        "Invoice ID for the billing issue"
+      ]
+    },
+    {
+      "case_id": "SYN-GEN-001",
+      "issue_category": "GENERAL_QUERY",
+      "summary": "Customer has a general inquiry",
+      "entities": [],
+      "priority": "P3",
+      "missing_information": [
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-GEN-002",
+      "issue_category": "GENERAL_QUERY",
+      "summary": "Customer has a general inquiry",
+      "entities": [],
+      "priority": "P3",
+      "missing_information": [
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-GEN-003",
+      "issue_category": "GENERAL_QUERY",
+      "summary": "Customer has a general inquiry",
+      "entities": [],
+      "priority": "P3",
+      "missing_information": [
+        "No structured identifiers found in complaint or case context"
+      ]
+    },
+    {
+      "case_id": "SYN-GEN-004",
+      "issue_category": "GENERAL_QUERY",
+      "summary": "Customer has a general inquiry",
+      "entities": [],
+      "priority": "P3",
+      "missing_information": [
+        "No structured identifiers found in complaint or case context"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "case_id": "SYN-PAY-006",
+      "error_type": "ValueError",
+      "error_message": "Cannot assign priority for UNCLEAR category; no approved fallback rule exists. Team decision required."
+    },
+    {
+      "case_id": "SYN-TECH-006",
+      "error_type": "ValueError",
+      "error_message": "Cannot determine technical issue priority from available evidence. Impact scope and severity unknown. Missing information required."
+    },
+    {
+      "case_id": "SYN-TECH-007",
+      "error_type": "ValueError",
+      "error_message": "Cannot determine technical issue priority from available evidence. Impact scope and severity unknown. Missing information required."
+    },
+    {
+      "case_id": "SYN-UNC-001",
+      "error_type": "ValueError",
+      "error_message": "Cannot assign priority for UNCLEAR category; no approved fallback rule exists. Team decision required."
+    },
+    {
+      "case_id": "SYN-UNC-002",
+      "error_type": "ValueError",
+      "error_message": "Cannot assign priority for UNCLEAR category; no approved fallback rule exists. Team decision required."
+    }
+  ]
+}

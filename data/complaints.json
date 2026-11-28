@@ -1,0 +1,419 @@
+{
+  "complaints": [
+    {
+      "case_id": "SYN-PAY-001",
+      "complaint_text": "Rs. 2,499 was deducted from my account but order ORD-SYN-001 is still showing as pending. Payment ID PAY-SYN-101 shows SUCCESS in the app.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-101", "amount": 2499, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-15T10:30:00Z"}],
+        "orders": [{"order_id": "ORD-SYN-001", "status": "PENDING", "items": [{"sku": "SKU-SYN-001", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-001"}
+      }
+    },
+    {
+      "case_id": "SYN-PAY-002",
+      "complaint_text": "My payment failed but Rs. 3,500 was still deducted from my card. Transaction TXN-SYN-202 shows failed but money gone.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-102", "amount": 3500, "currency": "INR", "status": "FAILED", "timestamp": "2024-01-16T14:22:00Z"}],
+        "customer": {"customer_id": "CUST-SYN-002"}
+      }
+    },
+    {
+      "case_id": "SYN-PAY-003",
+      "complaint_text": "Amount Rs. 1,200 debited but order not confirmed. Payment reference PAY-SYN-103. Order ORD-SYN-003 stuck in processing.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-103", "amount": 1200, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-17T09:15:00Z"}],
+        "orders": [{"order_id": "ORD-SYN-003", "status": "PROCESSING", "items": [{"sku": "SKU-SYN-003", "qty": 2}]}],
+        "customer": {"customer_id": "CUST-SYN-003"}
+      }
+    },
+    {
+      "case_id": "SYN-PAY-004",
+      "complaint_text": "Rs. 1,800 was deducted from my account but order ORD-SYN-004 is still showing as pending. Payment ID PAY-SYN-104 shows SUCCESS in the app.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-104", "amount": 1800, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-18T11:00:00Z"}],
+        "orders": [{"order_id": "ORD-SYN-004", "status": "PENDING", "items": [{"sku": "SKU-SYN-004", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-004"}
+      }
+    },
+    {
+      "case_id": "SYN-PAY-005",
+      "complaint_text": "Rs. 4,500 was deducted from my account but order ORD-SYN-005 is still showing as cancelled. Payment ID PAY-SYN-106 shows SUCCESS in the app.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-106", "amount": 4500, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-19T16:45:00Z"}],
+        "orders": [{"order_id": "ORD-SYN-005", "status": "CANCELLED", "items": [{"sku": "SKU-SYN-005", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-005"}
+      }
+    },
+    {
+      "case_id": "SYN-PAY-006",
+      "complaint_text": "Paid Rs. 999 for order ORD-SYN-006 via UPI but order not placed. Payment shows pending in bank. Transaction TXN-SYN-303.",
+      "available_case_info": {
+        "payments": [{"payment_id": "PAY-SYN-107", "amount": 999, "currency": "INR", "status": "PENDING", "timestamp": "2024-01-20T08:30:00Z"}],
+        "customer": {"customer_id": "CUST-SYN-006"}
+      }
+    },
+    {
+      "case_id": "SYN-DUP-001",
+      "complaint_text": "I was charged twice for order ORD-SYN-007. Two payments PAY-SYN-201 and PAY-SYN-202 for Rs. 2,200 each.",
+      "available_case_info": {
+        "payments": [
+          {"payment_id": "PAY-SYN-201", "amount": 2200, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-21T10:00:00Z"},
+          {"payment_id": "PAY-SYN-202", "amount": 2200, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-21T10:01:00Z"}
+        ],
+        "orders": [{"order_id": "ORD-SYN-007", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-007", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-007"}
+      }
+    },
+    {
+      "case_id": "SYN-DUP-002",
+      "complaint_text": "Charged twice for same order ORD-SYN-008. Two identical payments of Rs. 3,000 within 2 minutes. Payment IDs PAY-SYN-301 and PAY-SYN-302.",
+      "available_case_info": {
+        "payments": [
+          {"payment_id": "PAY-SYN-301", "amount": 3000, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-22T14:30:00Z"},
+          {"payment_id": "PAY-SYN-302", "amount": 3000, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-22T14:31:00Z"}
+        ],
+        "orders": [{"order_id": "ORD-SYN-008", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-008", "qty": 2}]}],
+        "customer": {"customer_id": "CUST-SYN-008"}
+      }
+    },
+    {
+      "case_id": "SYN-DUP-003",
+      "complaint_text": "Paid twice for order ORD-SYN-009. Payment PAY-SYN-401 and PAY-SYN-402 both Rs. 1,500. Only one order placed.",
+      "available_case_info": {
+        "payments": [
+          {"payment_id": "PAY-SYN-401", "amount": 1500, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-23T09:15:00Z"},
+          {"payment_id": "PAY-SYN-402", "amount": 1500, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-23T09:16:00Z"}
+        ],
+        "orders": [{"order_id": "ORD-SYN-009", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-009", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-009"}
+      }
+    },
+    {
+      "case_id": "SYN-DUP-004",
+      "complaint_text": "Double charged for order ORD-SYN-010. Two payments of Rs. 4,999. PAY-SYN-501 and PAY-SYN-502. Only one order.",
+      "available_case_info": {
+        "payments": [
+          {"payment_id": "PAY-SYN-501", "amount": 4999, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-24T12:00:00Z"},
+          {"payment_id": "PAY-SYN-502", "amount": 4999, "currency": "INR", "status": "SUCCESS", "timestamp": "2024-01-24T12:01:00Z"}
+        ],
+        "orders": [{"order_id": "ORD-SYN-010", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-010", "qty": 1}]}],
+        "customer": {"customer_id": "CUST-SYN-010"}
+      }
+    },
+    {
+      "case_id": "SYN-REF-001",
+      "complaint_text": "Returned order ORD-SYN-011 on 2024-01-10 but haven't received refund of Rs. 2,500 yet. It's been 20 days. Refund status shows pending.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-011", "status": "RETURNED", "items": [{"sku": "SKU-SYN-011", "qty": 1}], "return_date": "2024-01-10"}],
+        "customer": {"customer_id": "CUST-SYN-011"}
+      }
+    },
+    {
+      "case_id": "SYN-REF-002",
+      "complaint_text": "Returned order ORD-SYN-012 on 2024-01-15 but haven't received refund of Rs. 1,800 yet. It's been 15 days. Refund not received.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-012", "status": "RETURNED", "items": [{"sku": "SKU-SYN-012", "qty": 2}], "return_date": "2024-01-15"}],
+        "customer": {"customer_id": "CUST-SYN-012"}
+      }
+    },
+    {
+      "case_id": "SYN-REF-003",
+      "complaint_text": "Waiting for refund of Rs. 3,200 for order ORD-SYN-013. Returned on 2024-01-05, today is 2024-01-25. No update on refund status.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-013", "status": "RETURNED", "items": [{"sku": "SKU-SYN-013", "qty": 1}], "return_date": "2024-01-05"}],
+        "customer": {"customer_id": "CUST-SYN-013"}
+      }
+    },
+    {
+      "case_id": "SYN-REF-004",
+      "complaint_text": "Refund for order ORD-SYN-014 not received. Returned Rs. 4,500 item on 2024-01-20. Refund status still pending after 10 days.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-014", "status": "RETURNED", "items": [{"sku": "SKU-SYN-014", "qty": 1}], "return_date": "2024-01-20"}],
+        "customer": {"customer_id": "CUST-SYN-014"}
+      }
+    },
+    {
+      "case_id": "SYN-REF-005",
+      "complaint_text": "Partial refund received for order ORD-SYN-015. Expected Rs. 3,000 but only got Rs. 1,500. Return was for full order.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-015", "status": "RETURNED", "items": [{"sku": "SKU-SYN-015", "qty": 2}], "return_date": "2024-01-18"}],
+        "payments": [{"payment_id": "PAY-SYN-601", "amount": 1500, "currency": "INR", "status": "REFUNDED", "timestamp": "2024-01-22T10:00:00Z"}],
+        "customer": {"customer_id": "CUST-SYN-015"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-001",
+      "complaint_text": "Order ORD-SYN-016 shows shipped since 2024-01-10 but not delivered yet. Tracking not updating since 2024-01-12.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-016", "status": "SHIPPED", "items": [{"sku": "SKU-SYN-016", "qty": 1}], "shipped_date": "2024-01-10", "tracking_number": "TRK-SYN-001"}],
+        "customer": {"customer_id": "CUST-SYN-016"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-002",
+      "complaint_text": "Order ORD-SYN-017 not delivered yet. Shows shipped since 2024-01-05. Tracking number TRK-SYN-002 not updating.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-017", "status": "SHIPPED", "items": [{"sku": "SKU-SYN-017", "qty": 2}], "shipped_date": "2024-01-05", "tracking_number": "TRK-SYN-002"}],
+        "customer": {"customer_id": "CUST-SYN-017"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-003",
+      "complaint_text": "Where is my order ORD-SYN-018? Shows shipped since 2024-01-08 but not delivered. Tracking TRK-SYN-003 not working.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-018", "status": "SHIPPED", "items": [{"sku": "SKU-SYN-018", "qty": 1}], "shipped_date": "2024-01-08", "tracking_number": "TRK-SYN-003"}],
+        "customer": {"customer_id": "CUST-SYN-018"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-004",
+      "complaint_text": "Order ORD-SYN-019 marked delivered but not received. Tracking TRK-SYN-004 shows delivered 2024-01-15 but package not received.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-019", "status": "DELIVERED", "items": [{"sku": "SKU-SYN-019", "qty": 1}], "delivered_date": "2024-01-15", "tracking_number": "TRK-SYN-004"}],
+        "customer": {"customer_id": "CUST-SYN-019"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-005",
+      "complaint_text": "Order ORD-SYN-020 not arrived. Shipped 2024-01-01. Tracking TRK-SYN-005 shows no movement since 2024-01-03.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-020", "status": "SHIPPED", "items": [{"sku": "SKU-SYN-020", "qty": 3}], "shipped_date": "2024-01-01", "tracking_number": "TRK-SYN-005"}],
+        "customer": {"customer_id": "CUST-SYN-020"}
+      }
+    },
+    {
+      "case_id": "SYN-ORD-006",
+      "complaint_text": "Order ORD-SYN-021 delayed. Expected delivery 2024-01-15 but still not here. Tracking TRK-SYN-006 stuck. Delivery delayed.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-021", "status": "SHIPPED", "items": [{"sku": "SKU-SYN-021", "qty": 1}], "shipped_date": "2024-01-10", "tracking_number": "TRK-SYN-006", "expected_delivery": "2024-01-15"}],
+        "customer": {"customer_id": "CUST-SYN-021"}
+      }
+    },
+    {
+      "case_id": "SYN-WRONG-001",
+      "complaint_text": "Received wrong item for order ORD-SYN-022. Ordered SKU-SYN-022 but got SKU-SYN-999 instead. Order ID ORD-SYN-022.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-022", "status": "DELIVERED", "items": [{"sku": "SKU-SYN-022", "qty": 1}], "delivered_date": "2024-01-20"}],
+        "customer": {"customer_id": "CUST-SYN-022"}
+      }
+    },
+    {
+      "case_id": "SYN-WRONG-002",
+      "complaint_text": "Received damaged item for order ORD-SYN-023. Product SKU-SYN-023 arrived broken. Box was damaged too.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-023", "status": "DELIVERED", "items": [{"sku": "SKU-SYN-023", "qty": 1}], "delivered_date": "2024-01-22"}],
+        "customer": {"customer_id": "CUST-SYN-023"}
+      }
+    },
+    {
+      "case_id": "SYN-WRONG-003",
+      "complaint_text": "Wrong item delivered for order ORD-SYN-024. Ordered SKU-SYN-024 (blue) but received SKU-SYN-025 (red). Different product entirely.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-024", "status": "DELIVERED", "items": [{"sku": "SKU-SYN-024", "qty": 1}], "delivered_date": "2024-01-25"}],
+        "customer": {"customer_id": "CUST-SYN-024"}
+      }
+    },
+    {
+      "case_id": "SYN-WRONG-004",
+      "complaint_text": "Wrong item in order ORD-SYN-025. Ordered SKU-SYN-026 but got SKU-SYN-027. Completely different product.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-025", "status": "DELIVERED", "items": [{"sku": "SKU-SYN-026", "qty": 1}], "delivered_date": "2024-01-28"}],
+        "customer": {"customer_id": "CUST-SYN-025"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-001",
+      "complaint_text": "My account was hacked! Someone else logged in and changed my password. Unauthorized access detected from unknown device.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-031", "tier": "PREMIUM"},
+        "security_assessment": {
+          "confirmation_status": "CONFIRMED",
+          "is_active": true,
+          "severity": "SERIOUS",
+          "evidence_ids": ["SEC-SYN-101", "SEC-SYN-102"]
+        }
+      }
+    },
+    {
+      "case_id": "SYN-SEC-002",
+      "complaint_text": "Someone accessed my account without permission! Unknown login from different city. Need help securing account.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-032"},
+        "security_assessment": {
+          "confirmation_status": "CONFIRMED",
+          "is_active": true,
+          "severity": "SERIOUS",
+          "evidence_ids": ["SEC-SYN-103"]
+        }
+      }
+    },
+    {
+      "case_id": "SYN-SEC-003",
+      "complaint_text": "My account was hacked! Someone else logged in and made unauthorized purchases. Unauthorized access detected.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-033"},
+        "security_assessment": {
+          "confirmation_status": "CONFIRMED",
+          "is_active": true,
+          "severity": "SERIOUS",
+          "evidence_ids": ["SEC-SYN-104", "SEC-SYN-105", "SEC-SYN-106"]
+        }
+      }
+    },
+    {
+      "case_id": "SYN-SEC-004",
+      "complaint_text": "I see suspicious login activity from an unknown device. Someone may have accessed my account. Suspicious login detected.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-034"},
+        "security_assessment": {
+          "confirmation_status": "UNCONFIRMED",
+          "is_active": true,
+          "severity": "SERIOUS",
+          "evidence_ids": ["SEC-SYN-107"]
+        }
+      }
+    },
+    {
+      "case_id": "SYN-SEC-005",
+      "complaint_text": "I see suspicious login activity from an unknown device. Someone may have accessed my account.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-035"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-006",
+      "complaint_text": "I noticed strange login activity from an unknown location. Suspicious access detected.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-036"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-007",
+      "complaint_text": "I cannot log in to my account. Login keeps failing even with correct password. I'm completely locked out of my account.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-035"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-008",
+      "complaint_text": "I cannot log in to my account. Login is not working. Getting error message.",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-036"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-009",
+      "complaint_text": "I forgot my password and need to reset it. How do I reset my password?",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-037"}
+      }
+    },
+    {
+      "case_id": "SYN-SEC-010",
+      "complaint_text": "I need to reset my password. Forgot my password. How do I reset it?",
+      "available_case_info": {
+        "customer": {"customer_id": "CUST-SYN-037"}
+      }
+    },
+    {
+      "case_id": "SYN-TECH-001",
+      "complaint_text": "The entire platform is down! System-wide outage affecting all users. Nothing works.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-002",
+      "complaint_text": "Many customers reporting checkout is unavailable. Payment gateway down for multiple users. Widespread issue.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-003",
+      "complaint_text": "I cannot access my dashboard. The feature is broken for me. Cannot access important feature.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-004",
+      "complaint_text": "There's a minor UI alignment issue on the settings page. Button is slightly misaligned. Cosmetic issue.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-005",
+      "complaint_text": "The app keeps crashing when I try to checkout. Error code ERR-SYN-500 appears. App crashes during checkout.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-006",
+      "complaint_text": "The app is not working properly. Getting error when trying to use it. Technical issue with the app.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-TECH-007",
+      "complaint_text": "The app keeps crashing. Error code ERR-SYN-501 appears. Technical problem with the app.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-INV-001",
+      "complaint_text": "Invoice INV-SYN-001 shows Rs. 5,000 but my order was only Rs. 3,500. Billing discrepancy in invoice.",
+      "available_case_info": {
+        "invoices": [{"invoice_id": "INV-SYN-001", "amount": 5000, "currency": "INR", "date": "2024-01-15"}],
+        "orders": [{"order_id": "ORD-SYN-030", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-030", "qty": 1}], "amount": 3500}],
+        "customer": {"customer_id": "CUST-SYN-040"}
+      }
+    },
+    {
+      "case_id": "SYN-INV-002",
+      "complaint_text": "Invoice INV-SYN-002 shows wrong amount. Billing says Rs. 4,000 but order ORD-SYN-031 was Rs. 2,800. Billing discrepancy.",
+      "available_case_info": {
+        "invoices": [{"invoice_id": "INV-SYN-002", "amount": 4000, "currency": "INR", "date": "2024-01-20"}],
+        "orders": [{"order_id": "ORD-SYN-031", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-031", "qty": 1}], "amount": 2800}],
+        "customer": {"customer_id": "CUST-SYN-041"}
+      }
+    },
+    {
+      "case_id": "SYN-INV-003",
+      "complaint_text": "Invoice INV-SYN-003 missing for order ORD-SYN-032. Need invoice for tax purposes. Missing invoice.",
+      "available_case_info": {
+        "orders": [{"order_id": "ORD-SYN-032", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-032", "qty": 1}], "amount": 1200}],
+        "customer": {"customer_id": "CUST-SYN-042"}
+      }
+    },
+    {
+      "case_id": "SYN-INV-004",
+      "complaint_text": "Billing discrepancy on invoice INV-SYN-004. Shows Rs. 6,000 but order was Rs. 4,500. Wrong billing amount.",
+      "available_case_info": {
+        "invoices": [{"invoice_id": "INV-SYN-004", "amount": 6000, "currency": "INR", "date": "2024-01-28"}],
+        "orders": [{"order_id": "ORD-SYN-033", "status": "CONFIRMED", "items": [{"sku": "SKU-SYN-033", "qty": 2}], "amount": 4500}],
+        "customer": {"customer_id": "CUST-SYN-043"}
+      }
+    },
+    {
+      "case_id": "SYN-GEN-001",
+      "complaint_text": "How do I return an item? What is the return policy? Need information about returns.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-GEN-002",
+      "complaint_text": "What is the shipping policy? How long does delivery take? Need shipping information.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-GEN-003",
+      "complaint_text": "How do I track my order? What is the tracking process? Need tracking information.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-GEN-004",
+      "complaint_text": "What is your refund policy? How long do refunds take? Need refund policy information.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-UNC-001",
+      "complaint_text": "Something is wrong but I don't know what. Help me please.",
+      "available_case_info": {}
+    },
+    {
+      "case_id": "SYN-UNC-002",
+      "complaint_text": "This is bad. I am unhappy with the service. Something wrong.",
+      "available_case_info": {}
+    }
+  ]
+}

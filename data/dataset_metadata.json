@@ -1,0 +1,74 @@
+{
+  "dataset_name": "AEGIS Triage Agent Synthetic Dataset",
+  "version": "1.0.0",
+  "created": "2024-01-28",
+  "total_records": 52,
+  "category_distribution": {
+    "PAYMENT_ISSUE": 6,
+    "DUPLICATE_PAYMENT": 4,
+    "REFUND_DELAY": 5,
+    "ORDER_STATUS_OR_DELIVERY": 6,
+    "WRONG_OR_DAMAGED_ITEM": 4,
+    "ACCOUNT_OR_SECURITY": 10,
+    "TECHNICAL_ISSUE": 7,
+    "INVOICE_OR_BILLING": 4,
+    "GENERAL_QUERY": 4,
+    "UNCLEAR": 2
+  },
+  "priority_distribution": {
+    "P0": 4,
+    "P1": 13,
+    "P2": 23,
+    "P3": 7,
+    "ERROR_UNCLEAR": 2,
+    "ERROR_TECHNICAL_UNKNOWN_IMPACT": 2
+  },
+  "security_scenarios": {
+    "P0_confirmed_active_compromise": 3,
+    "P1_suspected_unauthorized_access": 4,
+    "P2_complete_access_blockage": 2,
+    "P3_routine_password_reset": 2,
+    "P1_without_assessment": 2,
+    "P1_unconfirmed_assessment": 1
+  },
+  "technical_scenarios": {
+    "P0_system_wide_outage": 1,
+    "P1_major_functionality_many_users": 1,
+    "P2_individual_feature_blockage": 2,
+    "P3_minor_ui_bug": 1,
+    "P2_checkout_crash": 1,
+    "P2_login_crash": 1,
+    "ERROR_unknown_impact": 2
+  },
+  "entity_provenance_coverage": {
+    "ORDER_ID": {"complaint_text": 8, "available_case_info": 32, "both": 6},
+    "PAYMENT_ID": {"complaint_text": 12, "available_case_info": 20, "both": 8},
+    "CUSTOMER_ID": {"complaint_text": 0, "available_case_info": 35, "both": 0},
+    "TRANSACTION_ID": {"complaint_text": 2, "available_case_info": 0, "both": 0},
+    "INVOICE_ID": {"complaint_text": 4, "available_case_info": 0, "both": 0},
+    "PRODUCT_ID": {"complaint_text": 0, "available_case_info": 25, "both": 0},
+    "AMOUNT": {"complaint_text": 12, "available_case_info": 18, "both": 4},
+    "CURRENCY": {"complaint_text": 10, "available_case_info": 15, "both": 4},
+    "PAYMENT_STATUS": {"complaint_text": 2, "available_case_info": 20, "both": 1},
+    "ORDER_STATUS": {"complaint_text": 3, "available_case_info": 25, "both": 2},
+    "DATE": {"complaint_text": 15, "available_case_info": 0, "both": 0},
+    "TIME": {"complaint_text": 0, "available_case_info": 0, "both": 0},
+    "QUANTITY": {"complaint_text": 0, "available_case_info": 12, "both": 0}
+  },
+  "missing_information_coverage": {
+    "payment_linkage": 6,
+    "missing_payment_id": 4,
+    "missing_order_id": 5,
+    "missing_customer_id": 8,
+    "missing_invoice_id": 4,
+    "security_assessment_missing": 8,
+    "security_confirmation_missing": 4,
+    "technical_impact_unknown": 2
+  },
+  "customer_system_conflicts": {
+    "payment_status_conflict": 3,
+    "order_status_conflict": 2,
+    "both_sources_present": 15
+  },
+  "synthetic_data_disclaimer": "All identifiers (customer IDs, order IDs, payment IDs, transaction IDs, invoice IDs, SKUs, tracking numbers, security evidence IDs) are synthetic and follow a consistent naming pattern with 'SYN-' prefix. No real personal data, financial data, or security records are included. All timestamps, amounts, and identifiers are fabricated for testing purposes only."
+}
