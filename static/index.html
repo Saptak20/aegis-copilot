@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS — Enterprise AI Issue Investigation Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Animated Background -->
+        <div class="bg-grid"></div>
+        <div class="bg-glow glow-1"></div>
+        <div class="bg-glow glow-2"></div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+                            <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#00d4aa"/>
+                                <stop offset="100%" stop-color="#0066ff"/>
+                            </linearGradient>
+                        </defs>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-main">AEGIS</span>
+                        <span class="logo-sub">COPILOT</span>
+                    </div>
+                </div>
+                <div class="tagline">
+                    <span class="tagline-dot"></span>
+                    Enterprise AI Issue Investigation Copilot
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+                <div class="provider-badge" id="providerBadge">
+                    <span class="provider-icon">◆</span>
+                    <span class="provider-text">Gemini</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Stats Bar -->
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <span class="stat-value" id="statTotal">0</span>
+                    <span class="stat-label">Total Cases</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value" id="statPending">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value" id="statApproved">0</span>
+                    <span class="stat-label">Approved</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-value" id="statExecuted">0</span>
+                    <span class="stat-label">Executed</span>
+                </div>
+            </div>
+
+            <!-- New Investigation Panel -->
+            <section class="panel" id="newInvestigationPanel">
+                <div class="panel-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2>New Investigation</h2>
+                            <p class="panel-description">Analyze GitHub issues or manual complaints with AI-powered agents</p>
+                        </div>
+                    </div>
+                    <div class="panel-badge">v1.0</div>
+                </div>
+
+                <div class="input-section">
+                    <div class="tabs" role="tablist">
+                        <button class="tab active" role="tab" data-tab="github" aria-selected="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                            <span>GitHub Issue</span>
+                        </button>
+                        <button class="tab" role="tab" data-tab="manual" aria-selected="false">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><line x1="10" y1="12" x2="14" y2="12"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+                            <span>Manual Entry</span>
+                        </button>
+                    </div>
+
+                    <!-- GitHub Input -->
+                    <div class="tab-content active" id="githubTab" role="tabpanel">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="githubOwner">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    Repository Owner
+                                </label>
+                                <input type="text" id="githubOwner" placeholder="e.g., microsoft" required autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="githubRepo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13.5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4.5"/><polyline points="17 8.5 12 3.5 7 8.5"/><line x1="12" y1="16" x2="12" y2="13.5"/></svg>
+                                    Repository Name
+                                </label>
+                                <input type="text" id="githubRepo" placeholder="e.g., vscode" required autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label for="githubIssue">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    Issue Number
+                                </label>
+                                <input type="number" id="githubIssue" min="1" placeholder="e.g., 12345" required autocomplete="off">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="investigateGithubBtn">
+                            <span class="btn-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </span>
+                            <span class="btn-text">Investigate GitHub Issue</span>
+                            <span class="btn-loader hidden"></span>
+                        </button>
+                    </div>
+
+                    <!-- Manual Input -->
+                    <div class="tab-content" id="manualTab" role="tabpanel">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="manualTitle">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="12" x2="14" y2="12"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+                                    Issue Title <span class="required">*</span>
+                                </label>
+                                <input type="text" id="manualTitle" placeholder="Brief title of the issue" required autocomplete="off">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="manualDescription">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+                                    Description
+                                </label>
+                                <textarea id="manualDescription" rows="5" placeholder="Detailed description of the issue, symptoms, error messages, steps to reproduce..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="manualLabels">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                    Labels (comma-separated)
+                                </label>
+                                <input type="text" id="manualLabels" placeholder="bug, critical, frontend, authentication" autocomplete="off">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="investigateManualBtn">
+                            <span class="btn-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </span>
+                            <span class="btn-text">Investigate Manual Entry</span>
+                            <span class="btn-loader hidden"></span>
+                        </button>
+                        <p class="fallback-notice">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            Manual entry fallback — data is not fetched from GitHub
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Panel -->
+            <section class="panel hidden" id="resultsPanel">
+                <div class="panel-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </div>
+                        <div>
+                            <h2>Investigation Results</h2>
+                            <p class="panel-description" id="caseInfo">Case ID: <span id="caseIdDisplay"></span></p>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="newInvestigationBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        New Investigation
+                    </button>
+                </div>
+
+                <!-- Agent Results Tabs -->
+                <div class="tabs agent-tabs" role="tablist" id="agentTabs">
+                    <button class="tab active" role="tab" data-agent="triage" aria-selected="true">
+                        <span class="tab-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </span>
+                        <span>Triage</span>
+                        <span class="tab-badge" id="triageBadge"></span>
+                    </button>
+                    <button class="tab" role="tab" data-agent="investigation" aria-selected="false">
+                        <span class="tab-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </span>
+                        <span>Investigation</span>
+                        <span class="tab-badge" id="investigationBadge"></span>
+                    </button>
+                    <button class="tab" role="tab" data-agent="router" aria-selected="false">
+                        <span class="tab-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                        </span>
+                        <span>Router</span>
+                        <span class="tab-badge" id="routerBadge"></span>
+                    </button>
+                    <button class="tab" role="tab" data-agent="action" aria-selected="false">
+                        <span class="tab-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        </span>
+                        <span>Action</span>
+                        <span class="tab-badge" id="actionBadge"></span>
+                    </button>
+                    <button class="tab" role="tab" data-agent="report" aria-selected="false">
+                        <span class="tab-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        </span>
+                        <span>Final Report</span>
+                    </button>
+                </div>
+
+                <!-- Agent Content Panels -->
+                <div class="tab-content active" id="triageContent" role="tabpanel">
+                    <div class="agent-result" id="triageResult"></div>
+                </div>
+                <div class="tab-content" id="investigationContent" role="tabpanel">
+                    <div class="agent-result" id="investigationResult"></div>
+                </div>
+                <div class="tab-content" id="routerContent" role="tabpanel">
+                    <div class="agent-result" id="routerResult"></div>
+                </div>
+                <div class="tab-content" id="actionContent" role="tabpanel">
+                    <div class="agent-result" id="actionResult"></div>
+                </div>
+                <div class="tab-content" id="reportContent" role="tabpanel">
+                    <div class="final-report" id="finalReport"></div>
+                </div>
+
+                <!-- Approval Section -->
+                <div class="approval-section" id="approvalSection">
+                    <div class="approval-header">
+                        <div class="approval-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                        </div>
+                        <div>
+                            <h3>Human Approval Required</h3>
+                            <p>The proposed action requires your approval before execution.</p>
+                        </div>
+                    </div>
+                    <div class="proposed-action-summary" id="proposedActionSummary"></div>
+                    <div class="form-group">
+                        <label for="approvalComment">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            Comment (optional)
+                        </label>
+                        <textarea id="approvalComment" placeholder="Add a comment for the team..."></textarea>
+                    </div>
+                    <div class="approval-buttons">
+                        <button class="btn btn-danger" id="rejectBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            Reject
+                        </button>
+                        <button class="btn btn-success" id="approveBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            Approve
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Execution Section -->
+                <div class="execution-section hidden" id="executionSection">
+                    <div class="execution-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <h3>Action Approved</h3>
+                    <p>The action has been approved. Click to record execution (prototype only).</p>
+                    <button class="btn btn-primary" id="executeBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Mark as Executed
+                    </button>
+                </div>
+            </section>
+
+            <!-- History Panel -->
+            <section class="panel" id="historyPanel">
+                <div class="panel-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </div>
+                        <div>
+                            <h2>Investigation History</h2>
+                            <p class="panel-description">All past investigations with status and outcomes</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="refreshHistoryBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Refresh
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="loading-state">
+                        <div class="loading-skeleton"></div>
+                        <div class="loading-skeleton"></div>
+                        <div class="loading-skeleton"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span class="footer-logo">
+                        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+                            <rect width="32" height="32" rx="8" fill="url(#logoGrad)"/>
+                            <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        AEGIS
+                    </span>
+                    <span class="footer-divider">•</span>
+                    <span>Enterprise AI Issue Investigation Copilot</span>
+                </div>
+                <div class="footer-right">
+                    <span class="footer-badge">Prototype</span>
+                    <span>GitHub issues used as demonstration data source</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-container">
+            <div class="loading-spinner-ring"></div>
+            <div class="loading-spinner-ring reverse"></div>
+            <div class="loading-spinner-ring"></div>
+            <p id="loadingText">Initializing agents...</p>
+            <div class="loading-steps" id="loadingSteps"></div>
+            <div class="loading-progress">
+                <div class="loading-progress-bar" id="loadingProgressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

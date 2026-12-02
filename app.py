@@ -1,17 +1,10 @@
-"""
-AEGIS — Enterprise AI Knowledge & Business Automation Copilot
+"""AEGIS Copilot — FastAPI application entry point."""
 
-Primary entry point for the AEGIS Copilot application.
-"""
-
-def main() -> None:
-    """Main application entry point."""
-    print("==================================================")
-    print("AEGIS — Enterprise AI Knowledge & Business Automation Copilot")
-    print("==================================================")
-    print("AEGIS Copilot application started successfully.")
-    print("Actual system components will be implemented in later phases.")
+import os
+import uvicorn
+from aegis.api.routes import app
 
 
 if __name__ == "__main__":
-    main()
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=True)
