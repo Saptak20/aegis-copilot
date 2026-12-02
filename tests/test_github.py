@@ -121,22 +121,55 @@ class TestGitHubClient(unittest.TestCase):
             mock_client.get.assert_not_called()
             self.assertEqual(result["title"], "Cached Issue")
 
+    
     def test_fetch_issue_etag_sent_on_conditional_request(self):
-        """ETag is sent in If-None-Match header on conditional request."""
-        # Pre-populate cache with ETag
-        issue_data = {"title": "Test", "body": "Body", "state": "open", "labels": [], "user": {"login": "test"}, "created_at": "2024-01-01", "updated_at": "2024-01-01", "number": 1, "html_url": "url"}
-        comments_data = []
+        """Issue ETag is used; comments use TTL-based caching."""
 
-        self._cache.set("github:issue:owner:repo:1", issue_data, etag="test-etag-123")
-        self._cache.set("github:comments:owner:repo:1", comments_data, etag="etag-comments")
+        issue_data = {
+            "title": "Test",
+            "body": "Body",
+            "state": "open",
+            "labels": [],
+            "user": {"login": "test"},
+            "created_at": "2024-01-01",
+            "updated_at": "2024-01-01",
+            "number": 1,
+            "html_url": "url",
+        }
+
+        # Cache the issue but leave comments uncached.
+        self._cache.set(
+            "github:issue:owner:repo:1",
+            issue_data,
+            etag="test-etag-123",
+        )
 
         captured_requests = []
 
-        def capture_request(url, headers=None):
-            captured_requests.append({"url": url, "headers": headers})
-            return Mock(spec=httpx.Response, status_code=304, headers={}, raise_for_status=Mock())
+        def capture_request(url, headers=None, params=None):
+            captured_requests.append({
+                "url": url,
+                "headers": headers or {},
+                "params": params,
+            })
 
-        with patch('aegis.services.github.httpx.Client') as mock_client_class:
+            if "/comments" in url:
+                return Mock(
+                    spec=httpx.Response,
+                    status_code=200,
+                    json=lambda: [],
+                    headers={},
+                    raise_for_status=Mock(),
+                )
+
+            return Mock(
+                spec=httpx.Response,
+                status_code=304,
+                headers={},
+                raise_for_status=Mock(),
+            )
+
+        with patch("aegis.services.github.httpx.Client") as mock_client_class:
             mock_client = Mock()
             mock_client.get.side_effect = capture_request
             mock_client_class.return_value = mock_client
@@ -146,12 +179,26 @@ class TestGitHubClient(unittest.TestCase):
 
             client.fetch_issue("owner", "repo", 1)
 
-            # Verify If-None-Match headers were sent
-            issue_req = captured_requests[0]
-            self.assertEqual(issue_req["headers"].get("If-None-Match"), "test-etag-123")
+        # Verify the issue request uses its cached ETag.
+        issue_req = captured_requests[0]
 
-            comments_req = captured_requests[1]
-            self.assertEqual(comments_req["headers"].get("If-None-Match"), "etag-comments")
+        self.assertEqual(
+            issue_req["headers"].get("If-None-Match"),
+            "test-etag-123",
+        )
+
+        # Verify comments are fetched without a conditional ETag.
+        comments_req = captured_requests[1]
+
+        self.assertIn("/comments", comments_req["url"])
+        self.assertNotIn(
+            "If-None-Match",
+            comments_req["headers"],
+        )
+        self.assertEqual(
+            comments_req["params"],
+            {"per_page": 100},
+        )
 
     def test_fetch_issue_200_updates_cache(self):
         """HTTP 200 updates cache with new data and ETag."""
@@ -356,6 +403,80 @@ class TestGitHubClient(unittest.TestCase):
         # Our implementation treats missing cache on 304 as cache miss and continues
         # (implementation detail: it will need to make a fresh request or handle appropriately)
         pass  # Implementation detail - skip for now
+
+
+    def test_fetch_issue_fetches_comments_from_multiple_pages(self):
+        """Comments from all GitHub API pages are collected in order."""
+        issue_data = {
+            "title": "Pagination Test",
+            "body": "Test issue",
+            "state": "open",
+            "labels": [],
+            "user": {"login": "tester"},
+            "created_at": "2024-01-01",
+            "updated_at": "2024-01-01",
+            "number": 1,
+            "html_url": "https://github.com/owner/repo/issues/1",
+        }
+
+        first_page = [
+            {
+                "user": {"login": "user1"},
+                "body": "First comment",
+                "created_at": "2024-01-01",
+            }
+        ]
+        second_page = [
+            {
+                "user": {"login": "user2"},
+                "body": "Second comment",
+                "created_at": "2024-01-02",
+            }
+        ]
+
+        next_page_url = (
+            "https://api.github.com/repos/owner/repo/issues/1/comments"
+            "?page=2&per_page=100"
+        )
+
+        responses = [
+            Mock(
+                spec=httpx.Response,
+                status_code=200,
+                json=lambda: issue_data,
+                headers={},
+                raise_for_status=Mock(),
+            ),
+            Mock(
+                spec=httpx.Response,
+                status_code=200,
+                json=lambda: first_page,
+                headers={"Link": f'<{next_page_url}>; rel="next"'},
+                raise_for_status=Mock(),
+            ),
+            Mock(
+                spec=httpx.Response,
+                status_code=200,
+                json=lambda: second_page,
+                headers={},
+                raise_for_status=Mock(),
+            ),
+        ]
+
+        client, mock_client = self._make_client_with_mock(responses)
+        result = client.fetch_issue("owner", "repo", 1)
+
+        self.assertEqual(len(result["comments"]), 2)
+        self.assertEqual(result["comments"][0]["body"], "First comment")
+        self.assertEqual(result["comments"][1]["body"], "Second comment")
+        self.assertEqual(mock_client.get.call_count, 3)
+
+        comments_calls = mock_client.get.call_args_list[1:]
+        self.assertEqual(
+            comments_calls[0].kwargs.get("params"),
+            {"per_page": 100},
+        )
+        self.assertEqual(comments_calls[1].args[0], next_page_url)
 
 
 if __name__ == "__main__":
