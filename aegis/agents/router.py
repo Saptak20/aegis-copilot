@@ -1,17 +1,8 @@
-"""Router Agent: Routes issues to the responsible department."""
+"""Router Agent: Routes investigated issues to the responsible department."""
 
-from typing import Any
-from aegis.services.conversation import ConversationService
-from aegis.llm.provider import Message
-from aegis.models.evidence import (
-    SourceRef,
-    SourcePlatform,
-    EvidenceType,
-    Evidence,
-    AgentOutput,
-    ExecutionStatus,
-)
+import re
 
+from aegis.models.evidence import AgentOutput, ExecutionStatus
 
 DEPARTMENTS = [
     "Engineering",
@@ -24,253 +15,367 @@ DEPARTMENTS = [
     "QA",
 ]
 
-
-ROUTER_SYSTEM_PROMPT = f"""You are the Router Agent for AEGIS, an enterprise AI investigation copilot.
-Your job is to route investigated issues to the responsible department.
-
-Available departments: {', '.join(DEPARTMENTS)}
-
-You must return a JSON object with EXACTLY these fields:
-{{
-  "recommended_department": "string",   // Must be one of: {', '.join(DEPARTMENTS)}
-  "routing_reason": "string",           // Why this department
-  "priority": "string",                 // "P0", "P1", "P2", "P3"
-  "supporting_evidence_ids": ["string"], // IDs of evidence supporting this routing
-  "confidence": "number",                // 0.0 to 1.0
-  "issues_encountered": ["string"]       // Any issues encountered during routing
-}}"""
-
+# Modern schema: the agent must return actual evidence IDs.
 ROUTER_JSON_SCHEMA = {
     "type": "object",
     "properties": {
-        "recommended_department": {"type": "string", "enum": DEPARTMENTS},
+        "recommended_department": {
+            "type": "string",
+            "enum": DEPARTMENTS,
+        },
         "routing_reason": {"type": "string"},
-        "priority": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]},
-        "supporting_evidence_ids": {"type": "array", "items": {"type": "string"}},
-        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
-        "issues_encountered": {"type": "array", "items": {"type": "string"}},
+        "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"],
+        },
+        "supporting_evidence_ids": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "confidence": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+        },
+        "issues_encountered": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
     },
-    "required": ["recommended_department", "routing_reason", "priority", "supporting_evidence_ids", "confidence", "issues_encountered"],
-    "additionalProperties": False
+    "required": [
+        "recommended_department",
+        "routing_reason",
+        "priority",
+        "supporting_evidence_ids",
+        "confidence",
+        "issues_encountered",
+    ],
+    "additionalProperties": False,
 }
+
+# Separate legacy schema. It must never overwrite the modern schema.
+ROUTER_LEGACY_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "recommended_department": {
+            "type": "string",
+            "enum": DEPARTMENTS,
+        },
+        "routing_reason": {"type": "string"},
+        "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"],
+        },
+        "supporting_evidence": {
+            "type": "array",
+            "items": {"type": "string"},
+        },
+        "confidence": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+        },
+    },
+    "required": [
+        "recommended_department",
+        "routing_reason",
+        "priority",
+        "supporting_evidence",
+        "confidence",
+    ],
+    "additionalProperties": False,
+}
+
+ROUTER_SYSTEM_PROMPT = f"""You are the Router Agent for AEGIS,
+an enterprise AI investigation copilot.
+
+Your responsibility is to recommend the department best suited
+to handle an investigated issue.
+
+Available departments: {', '.join(DEPARTMENTS)}
+
+Rules:
+1. Select only from the available departments.
+2. Base routing on investigation findings and evidence.
+3. Never invent organizational ownership.
+4. Reference ONLY actual evidence IDs provided in the input.
+5. Never put evidence descriptions or sentences in supporting_evidence_ids.
+6. If ownership is unclear, lower confidence and explain the ambiguity.
+7. Return valid JSON matching the supplied schema exactly.
+"""
 
 
 class RouterAgent:
-    """Agent that routes issues to responsible departments."""
+    """Routes investigated issues to responsible departments."""
 
     def __init__(self, conversation) -> None:
         self._conversation = conversation
         self.agent_name = "RouterAgent"
 
-    def _build_prompt(self, issue: dict, investigation: dict, evidence: list | None) -> str:
-        """Build the prompt from issue, investigation, and evidence."""
+    @staticmethod
+    def _as_list(value):
+        """Normalize optional list fields."""
+        return value if isinstance(value, list) else []
+
+    def _build_prompt(
+        self,
+        issue: dict,
+        investigation: dict,
+        evidence: list | None = None,
+    ) -> str:
+        """Build a routing prompt with explicitly available evidence IDs."""
+
+        supporting_ids = self._as_list(
+            investigation.get("supporting_evidence_ids")
+        )
+        contradicting_ids = self._as_list(
+            investigation.get("contradicting_evidence_ids")
+        )
+
+        available_ids = list(dict.fromkeys(
+            supporting_ids + contradicting_ids
+        ))
+
+        labels = issue.get("labels", [])
+        if not isinstance(labels, list):
+            labels = []
+
+        observed_facts = self._as_list(
+            investigation.get("observed_facts")
+        )
+        root_causes = self._as_list(
+            investigation.get("potential_root_causes")
+        )
+        missing_information = self._as_list(
+            investigation.get("missing_information")
+        )
+
         prompt_parts = [
             "ORIGINAL ISSUE:",
             f"Title: {issue.get('title', 'N/A')}",
             f"Description: {issue.get('body', issue.get('description', 'N/A'))}",
-            f"Labels: {', '.join(issue.get('labels', [])) or 'None'}",
+            f"Labels: {', '.join(map(str, labels)) or 'None'}",
             "",
             "INVESTIGATION RESULTS:",
             f"Summary: {investigation.get('investigation_summary', 'N/A')}",
-            f"Observed Facts: {', '.join(investigation.get('observed_facts', []))}",
-            f"Potential Root Causes: {', '.join(investigation.get('potential_root_causes', []))}",
-            f"Supporting Evidence IDs: {', '.join(investigation.get('supporting_evidence_ids', []))}",
-            f"Contradicting Evidence IDs: {', '.join(investigation.get('contradicting_evidence_ids', []))}",
-            f"Missing Information: {', '.join(investigation.get('missing_information', []))}",
+            f"Observed Facts: {'; '.join(map(str, observed_facts))}",
+            f"Potential Root Causes: {'; '.join(map(str, root_causes))}",
+            f"Missing Information: {'; '.join(map(str, missing_information))}",
+            "",
+            "AVAILABLE EVIDENCE IDS:",
+            *[str(eid) for eid in available_ids],
+            "",
+            "INSTRUCTIONS:",
+            "1. Route the issue to the most appropriate department.",
+            "2. Use only the exact evidence IDs listed above.",
+            "3. Return evidence IDs, NOT evidence descriptions.",
+            "4. Do not invent evidence IDs.",
+            "5. Do not invent organizational ownership.",
+            "6. If evidence is insufficient, reflect that in confidence.",
+            "7. Return valid JSON matching the schema exactly.",
         ]
 
-        if issue.get("comments"):
-            prompt_parts.append("")
-            prompt_parts.append("Comments:")
-            for c in issue["comments"][:5]:
-                prompt_parts.append(f"  - {c.get('author')}: {c.get('body', '')[:300]}")
-
-        prompt_parts.append("")
-        prompt_parts.append("INSTRUCTIONS:")
-        prompt_parts.append("1. Route the issue to the most appropriate department based on investigation results.")
-        prompt_parts.append("2. Reference specific evidence IDs from the investigation in supporting_evidence_ids.")
-        prompt_parts.append("3. Do not invent organizational ownership.")
-        prompt_parts.append("4. If ownership is unclear, indicate ambiguity in confidence and issues_encountered.")
-        prompt_parts.append("5. Return valid JSON matching the schema exactly.")
+        comments = issue.get("comments", [])
+        if isinstance(comments, list) and comments:
+            prompt_parts.extend(["", "ISSUE COMMENTS:"])
+            for comment in comments[:5]:
+                if isinstance(comment, dict):
+                    prompt_parts.append(
+                        f"- {comment.get('author', 'Unknown')}: "
+                        f"{comment.get('body', '')[:300]}"
+                    )
 
         return "\n".join(prompt_parts)
 
-    def _validate_output(self, raw_output: dict, evidence_ids: set) -> dict:
-        """Validate and repair router output."""
-        # Handle legacy field: if supporting_evidence is provided but not supporting_evidence_ids, copy it
-        if "supporting_evidence" in raw_output and "supporting_evidence_ids" not in raw_output:
-            raw_output["supporting_evidence_ids"] = raw_output.get("supporting_evidence", [])
-        # If both provided, prefer supporting_evidence_ids but keep supporting_evidence for compatibility
-        elif "supporting_evidence" in raw_output and "supporting_evidence_ids" in raw_output:
-            # Keep both, but ensure they're consistent
-            pass
+    def _validate_output(
+        self,
+        raw_output: dict,
+        evidence_ids: set,
+    ) -> dict:
+        """Validate routing output and remove invalid evidence references."""
 
-        # Validate required fields
-        required_fields = ["recommended_department", "routing_reason", "priority", "supporting_evidence_ids", "confidence", "issues_encountered"]
-        for field in required_fields:
-            if field not in raw_output:
-                if field in ["recommended_department", "routing_reason"]:
-                    raw_output[field] = "Unknown"
-                elif field == "priority":
-                    raw_output[field] = "P2"
-                elif field == "supporting_evidence_ids":
-                    raw_output[field] = []
-                elif field == "confidence":
-                    raw_output[field] = 0.5
-                elif field == "issues_encountered":
-                    raw_output[field] = []
+        if not isinstance(raw_output, dict):
+            raw_output = {}
 
-        # Validate department
-        if raw_output.get("recommended_department") not in [
-            "Engineering", "Backend", "Frontend", "DevOps", "Security",
-            "Finance", "Customer Support", "QA"
-        ]:
-            raw_output["recommended_department"] = "Engineering"
+        output = dict(raw_output)
+        issues = self._as_list(output.get("issues_encountered"))
 
-        # Validate priority
-        if raw_output.get("priority") not in ["P0", "P1", "P2", "P3"]:
-            raw_output["priority"] = "P2"
+        # Normalize required fields.
+        if not isinstance(output.get("recommended_department"), str):
+            output["recommended_department"] = "Engineering"
 
-        # Validate confidence bounds
-        confidence = raw_output.get("confidence")
-        if confidence is not None:
-            try:
-                conf_val = float(confidence)
-                if not (0.0 <= conf_val <= 1.0):
-                    raw_output["confidence"] = max(0.0, min(1.0, conf_val))
-            except (ValueError, TypeError):
-                raw_output["confidence"] = 0.5
-        else:
-            raw_output["confidence"] = 0.5
+        if output["recommended_department"] not in DEPARTMENTS:
+            output["recommended_department"] = "Engineering"
+            issues.append("Invalid department; defaulted to Engineering.")
 
-        # Ensure lists
-        for field in ["supporting_evidence_ids", "issues_encountered"]:
-            if field not in raw_output or not isinstance(raw_output[field], list):
-                raw_output[field] = []
+        if output.get("priority") not in ["P0", "P1", "P2", "P3"]:
+            output["priority"] = "P2"
+            issues.append("Invalid priority; defaulted to P2.")
 
-        # Validate evidence IDs - filter out invalid IDs and track issues
-        supporting_ids = raw_output.get("supporting_evidence_ids", [])
-        valid_supporting_ids = []
-        issues = raw_output.get("issues_encountered", [])
-        for eid in supporting_ids:
-            if eid in evidence_ids:
-                valid_supporting_ids.append(eid)
-            else:
-                issues.append(f"Referenced evidence ID not found: {eid}")
-        raw_output["supporting_evidence_ids"] = valid_supporting_ids
+        if not isinstance(output.get("routing_reason"), str):
+            output["routing_reason"] = "Routing reason unavailable."
 
-        # Preserve legacy field for backward compatibility - keep in sync with filtered IDs
-        if "supporting_evidence" in raw_output:
-            # Ensure supporting_evidence_ids is also populated for consistency
-            if "supporting_evidence_ids" not in raw_output or not raw_output["supporting_evidence_ids"]:
-                raw_output["supporting_evidence_ids"] = raw_output.get("supporting_evidence", [])
-        elif "supporting_evidence_ids" in raw_output and "supporting_evidence" not in raw_output:
-            # If only new field exists, create legacy field for compatibility
-            raw_output["supporting_evidence"] = raw_output.get("supporting_evidence_ids", [])
+        try:
+            confidence = float(output.get("confidence", 0.5))
+            if not 0.0 <= confidence <= 1.0:
+                raise ValueError
+        except (TypeError, ValueError):
+            confidence = 0.5
+            issues.append("Invalid confidence; defaulted to 0.5.")
 
-        # Sync legacy field with filtered IDs
-        raw_output["supporting_evidence"] = raw_output.get("supporting_evidence_ids", [])
+        output["confidence"] = confidence
 
-        return raw_output
+        # Read modern evidence IDs first.
+        candidate_ids = output.get("supporting_evidence_ids")
+
+        # Legacy fallback is permitted only when values are actual IDs.
+        if candidate_ids is None:
+            candidate_ids = output.get("supporting_evidence", [])
+
+        if not isinstance(candidate_ids, list):
+            candidate_ids = []
+            issues.append("Supporting evidence must be a list.")
+
+        valid_ids = []
+        seen = set()
+
+        for candidate in candidate_ids:
+            if not isinstance(candidate, str):
+                issues.append(
+                    f"Invalid evidence reference rejected: {candidate}"
+                )
+                continue
+
+            # Some models return a complete evidence sentence even when
+            # the schema asks for IDs only. Extract IDs, then validate each
+            # one against the investigation's actual evidence set.
+            extracted_ids = re.findall(r"\bev-[A-Za-z0-9_-]+\b", candidate)
+
+            # Preserve compatibility with responses containing a bare ID.
+            if not extracted_ids and candidate in evidence_ids:
+                extracted_ids = [candidate]
+
+            accepted_from_candidate = False
+            for evidence_id in extracted_ids:
+                if evidence_id in evidence_ids:
+                    accepted_from_candidate = True
+                    if evidence_id not in seen:
+                        valid_ids.append(evidence_id)
+                        seen.add(evidence_id)
+
+            if not accepted_from_candidate:
+                issues.append(
+                    f"Invalid evidence reference rejected: {candidate}"
+                )
+
+        output["supporting_evidence_ids"] = valid_ids
+
+        # Keep the legacy field synchronized.
+        output["supporting_evidence"] = valid_ids
+        output["issues_encountered"] = issues
+
+        return output
 
     def run(self, issue: dict, investigation: dict) -> dict:
-        """Route the issue based on investigation results."""
-        prompt = self._build_prompt(issue, investigation, None)
+        """Route an issue using investigation results."""
 
-        messages = [{"role": "user", "content": prompt}]
+        prompt = self._build_prompt(issue, investigation)
+
+        evidence_ids = set(
+            self._as_list(
+                investigation.get("supporting_evidence_ids")
+            )
+            + self._as_list(
+                investigation.get("contradicting_evidence_ids")
+            )
+        )
+
         try:
             raw_output = self._conversation.structured_response(
-                messages=[{"role": "user", "content": prompt}],
+                messages=[
+                    {"role": "user", "content": prompt}
+                ],
                 schema=ROUTER_JSON_SCHEMA,
                 system_prompt=ROUTER_SYSTEM_PROMPT,
             )
-        except Exception as e:
-            return {
+        except Exception as exc:
+            error = str(exc)
+            failed_output = {
                 "recommended_department": "Engineering",
-                "routing_reason": f"Routing failed: {str(e)}",
+                "routing_reason": f"Routing failed: {error}",
                 "priority": "P2",
                 "supporting_evidence_ids": [],
+                "supporting_evidence": [],
                 "confidence": 0.0,
-                "issues_encountered": [str(e)],
+                "issues_encountered": [error],
             }
 
-        # Validate and repair
-        evidence_ids = set(investigation.get("supporting_evidence_ids", [])) | set(investigation.get("contradicting_evidence_ids", []))
-        validated_output = self._validate_output(raw_output, evidence_ids)
+            agent_output = AgentOutput(
+                agent_name=self.agent_name,
+                execution_status=ExecutionStatus.FAILED,
+                structured_output=failed_output,
+                referenced_evidence_ids=[],
+                missing_information=[],
+                issues_encountered=[error],
+                recommended_next_action="Retry routing after resolving the error.",
+            )
 
-        # Build AgentOutput model internally for validation/structure
-        supporting_evidence = validated_output.get("supporting_evidence", validated_output.get("supporting_evidence_ids", []))
-        supporting_evidence_ids = validated_output.get("supporting_evidence_ids", validated_output.get("supporting_evidence", []))
+            result = agent_output.model_dump()
+            result.update(failed_output)
+            return result
 
-        # Determine execution status based on issues encountered
-        issues_encountered = validated_output.get("issues_encountered", [])
-        execution_status = ExecutionStatus.SUCCESS if not issues_encountered else ExecutionStatus.PARTIAL
-
-        # Build AgentOutput model internally for validation/structure
-        agent_output = AgentOutput(
-            agent_name="RouterAgent",
-            execution_status=ExecutionStatus.SUCCESS if not issues_encountered else ExecutionStatus.PARTIAL,
-            structured_output=validated_output,
-            referenced_evidence_ids=supporting_evidence_ids,
-            missing_information=[],
-            issues_encountered=validated_output.get("issues_encountered", []),
-            recommended_next_action="Proceed to action planning",
+        validated = self._validate_output(
+            raw_output,
+            evidence_ids,
         )
 
-        # Convert to dict using model_dump
-        output_dict = agent_output.model_dump()
+        issues = validated["issues_encountered"]
 
-        # Add all fields including legacy fields at top level for backward compatibility
-        output_dict.update({
-            "recommended_department": validated_output.get("recommended_department", "Engineering"),
-            "routing_reason": validated_output.get("routing_reason", "Default routing"),
-            "priority": validated_output.get("priority", "P2"),
-            "supporting_evidence_ids": supporting_evidence_ids,
-            "supporting_evidence": supporting_evidence,
-            "confidence": validated_output.get("confidence", 0.5),
-            "issues_encountered": validated_output.get("issues_encountered", []),
+        execution_status = (
+            ExecutionStatus.SUCCESS
+            if not issues
+            else ExecutionStatus.PARTIAL
+        )
+
+        agent_output = AgentOutput(
+            agent_name=self.agent_name,
+            execution_status=execution_status,
+            structured_output=validated,
+            referenced_evidence_ids=validated[
+                "supporting_evidence_ids"
+            ],
+            missing_information=[],
+            issues_encountered=issues,
+            recommended_next_action="Proceed to action planning.",
+        )
+
+        result = agent_output.model_dump()
+
+        # Preserve the established top-level output structure.
+        result.update({
+            "recommended_department": validated["recommended_department"],
+            "routing_reason": validated["routing_reason"],
+            "priority": validated["priority"],
+            "supporting_evidence_ids": validated[
+                "supporting_evidence_ids"
+            ],
+            "supporting_evidence": validated["supporting_evidence"],
+            "confidence": validated["confidence"],
+            "issues_encountered": issues,
         })
 
-        return output_dict
-
-
-# Backward compatibility - keep the original for existing tests
-ROUTER_SYSTEM_PROMPT = f"""You are the Router Agent for AEGIS, an enterprise AI investigation copilot.
-Your job is to route investigated issues to the responsible department.
-
-Available departments: {', '.join(DEPARTMENTS)}
-
-You must return a JSON object with EXACTLY these fields:
-{{
-  "recommended_department": "string",   // Must be one of: {', '.join(DEPARTMENTS)}
-  "routing_reason": "string",           // Why this department
-  "priority": "string",                 // "P0", "P1", "P2", "P3"
-  "supporting_evidence": ["string"],    // Evidence for the routing decision
-  "confidence": "number"                // 0.0 to 1.0
-}}"""
-
-ROUTER_JSON_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "recommended_department": {"type": "string", "enum": DEPARTMENTS},
-        "routing_reason": {"type": "string"},
-        "priority": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]},
-        "supporting_evidence": {"type": "array", "items": {"type": "string"}},
-        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0}
-    },
-    "required": ["recommended_department", "routing_reason", "priority", "supporting_evidence", "confidence"],
-    "additionalProperties": False
-}
+        return result
 
 
 class RouterAgentLegacy:
-    """Legacy wrapper for backward compatibility with existing tests."""
+    """Backward-compatible router for the original output schema."""
 
     def __init__(self, conversation) -> None:
         self._conversation = conversation
 
     def run(self, issue: dict, investigation: dict) -> dict:
-        """Route the issue based on investigation results (legacy format)."""
+        """Route an issue using the legacy schema."""
+
         prompt_parts = [
             "ORIGINAL ISSUE:",
             f"Title: {issue.get('title', 'N/A')}",
@@ -285,8 +390,13 @@ class RouterAgentLegacy:
             f"Missing Information: {', '.join(investigation.get('missing_information', []))}",
         ]
 
-        user_message = "\n".join(prompt_parts)
-
-        messages = [{"role": "user", "content": user_message}]
-        result = self._conversation.structured_response(messages, ROUTER_JSON_SCHEMA, ROUTER_SYSTEM_PROMPT)
-        return result
+        return self._conversation.structured_response(
+            messages=[
+                {
+                    "role": "user",
+                    "content": "\n".join(prompt_parts),
+                }
+            ],
+            schema=ROUTER_LEGACY_JSON_SCHEMA,
+            system_prompt=ROUTER_SYSTEM_PROMPT,
+        )
