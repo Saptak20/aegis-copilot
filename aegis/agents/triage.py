@@ -1,36 +1,25 @@
-"""Triage Agent: Classifies and prioritizes incoming issues."""
+"""Triage Agent: classifies and prioritizes incoming issues."""
 
-import json
 from typing import Any
+
 from aegis.services.conversation import ConversationService
-from aegis.llm.provider import Message
-from aegis.agents.base import BaseAgent, TriageInput
+from aegis.agents.base import TriageInput
 from aegis.models.evidence import (
     AgentOutput,
     Evidence,
-    SourceRef,
-    SourcePlatform,
     EvidenceType,
     ExecutionStatus,
+    SourcePlatform,
+    SourceRef,
+    stable_evidence_id,
 )
 
 
 TRIAGE_SYSTEM_PROMPT = """You are the Triage Agent for AEGIS, an enterprise AI investigation copilot.
-Your job is to analyze incoming issues (GitHub issues, customer complaints, etc.) and classify them.
+Analyze the supplied issue and classify it using only the provided information.
+Return one JSON object matching the supplied schema. Do not invent facts or evidence IDs.
+Use only evidence IDs present in the prompt. Report unknowns in missing_information."""
 
-You must return a JSON object with EXACTLY these fields:
-{
-  "category": "string",          // e.g., "bug", "feature_request", "security", "performance", "usability", "documentation", "infrastructure"
-  "severity": "string",          // "critical", "high", "medium", "low"
-  "priority": "string",          // "P0", "P1", "P2", "P3"
-  "summary": "string",           // One-sentence summary of the issue
-  "symptoms": ["string"],        // Observable symptoms/behaviors
-  "potential_impact": "string",  // Business/technical impact if unresolved
-  "supporting_evidence_ids": ["string"], // IDs of evidence supporting this triage
-  "confidence": "number",         // 0.0 to 1.0
-  "missing_information": ["string"], // What additional info would help
-  "issues_encountered": ["string"]  // Any issues encountered during triage
-}"""
 
 TRIAGE_JSON_SCHEMA = {
     "type": "object",
@@ -46,8 +35,37 @@ TRIAGE_JSON_SCHEMA = {
         "missing_information": {"type": "array", "items": {"type": "string"}},
         "issues_encountered": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["category", "severity", "priority", "summary", "symptoms", "potential_impact", "supporting_evidence_ids", "confidence", "missing_information", "issues_encountered"],
-    "additionalProperties": False
+    "required": [
+        "category", "severity", "priority", "summary", "symptoms",
+        "potential_impact", "supporting_evidence_ids", "confidence",
+        "missing_information", "issues_encountered",
+    ],
+    "additionalProperties": False,
+}
+
+
+TRIAGE_LEGACY_SYSTEM_PROMPT = """You are the Triage Agent for AEGIS.
+Return JSON with category, severity, priority, summary, symptoms, potential_impact,
+supporting_evidence, and confidence. Do not invent facts."""
+
+
+TRIAGE_LEGACY_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "category": {"type": "string"},
+        "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+        "priority": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]},
+        "summary": {"type": "string"},
+        "symptoms": {"type": "array", "items": {"type": "string"}},
+        "potential_impact": {"type": "string"},
+        "supporting_evidence": {"type": "array", "items": {"type": "string"}},
+        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+    },
+    "required": [
+        "category", "severity", "priority", "summary", "symptoms",
+        "potential_impact", "supporting_evidence", "confidence",
+    ],
+    "additionalProperties": False,
 }
 
 
@@ -66,322 +84,226 @@ class TriageAgent:
     def output_schema(self) -> dict:
         return TRIAGE_JSON_SCHEMA
 
-    def _build_evidence(self, issue: dict[str, Any], evidence: list[dict] | None) -> list[Evidence]:
-        """Create Evidence objects from issue data."""
-        evidence_list = []
-
-        # Create source reference for the issue
+    def _build_evidence(
+        self, issue: dict[str, Any], evidence: list[Any] | None
+    ) -> list[Evidence]:
+        platform = SourcePlatform.GITHUB if issue.get("html_url") else SourcePlatform.MANUAL
+        source_id = str(issue.get("html_url") or issue.get("number") or issue.get("title") or "unknown")
         source_ref = SourceRef(
-            platform="github" if issue.get("html_url") else "manual",
-            source_id=issue.get("html_url", issue.get("title", "unknown")),
+            platform=platform,
+            source_id=source_id,
             original_url=issue.get("html_url"),
             author=issue.get("author"),
             original_timestamp=issue.get("created_at"),
         )
+        items: list[Evidence] = []
 
-        # Issue body as evidence
-        if issue.get("body"):
-            evidence_list.append(Evidence(
-                source_ref=source_ref,
-                evidence_type="issue_body",
-                content=issue["body"],
-                source_timestamp=issue.get("created_at"),
+        def add(kind: EvidenceType, content: str, ref: SourceRef = source_ref,
+                timestamp: Any = None) -> None:
+            if not isinstance(content, str) or not content.strip():
+                return
+            items.append(Evidence(
+                evidence_id=stable_evidence_id(ref.platform.value, ref.source_id, kind.value, content),
+                source_ref=ref,
+                evidence_type=kind,
+                content=content,
+                source_timestamp=timestamp,
             ))
 
-        # Issue title as evidence
-        if issue.get("title"):
-            evidence_list.append(Evidence(
-                source_ref=source_ref,
-                evidence_type="issue_title",
-                content=issue["title"],
-                source_timestamp=issue.get("created_at"),
-            ))
+        add(EvidenceType.ISSUE_TITLE, issue.get("title", ""), timestamp=issue.get("created_at"))
+        add(EvidenceType.ISSUE_BODY, issue.get("body", issue.get("description", "")), timestamp=issue.get("created_at"))
 
-        # Comments as evidence
-        if issue.get("comments"):
-            for i, comment in enumerate(issue["comments"][:5]):  # Limit to first 5
-                comment_ref = SourceRef(
-                    platform="github" if issue.get("html_url") else "manual",
-                    source_id=f"{source_ref.source_id}#comment-{i}",
-                    original_url=f"{source_ref.original_url}#issuecomment-{comment.get('id', i)}" if source_ref.original_url else None,
-                    author=comment.get("author"),
-                    original_timestamp=comment.get("created_at"),
-                )
-                if comment.get("body"):
-                    evidence_list.append(Evidence(
-                        source_ref=comment_ref,
-                        evidence_type="issue_comment",
-                        content=comment["body"],
-                        source_timestamp=comment.get("created_at"),
-                    ))
+        for index, comment in enumerate((issue.get("comments") or [])[:5]):
+            comment_ref = SourceRef(
+                platform=platform,
+                source_id=f"{source_id}#comment-{comment.get('id', index)}",
+                original_url=(
+                    f"{issue.get('html_url')}#issuecomment-{comment.get('id', index)}"
+                    if issue.get("html_url") else None
+                ),
+                author=comment.get("author"),
+                original_timestamp=comment.get("created_at"),
+            )
+            add(EvidenceType.ISSUE_COMMENT, comment.get("body", ""), comment_ref, comment.get("created_at"))
 
-        # Labels as evidence
-        if issue.get("labels"):
-            evidence_list.append(Evidence(
-                source_ref=source_ref,
-                evidence_type="issue_label",
-                content=f"Labels: {', '.join(issue['labels'])}",
-                source_timestamp=issue.get("created_at"),
-            ))
+        labels = issue.get("labels") or []
+        label_names = [
+            label.get("name", "") if isinstance(label, dict) else str(label)
+            for label in labels
+        ]
+        if label_names:
+            add(EvidenceType.ISSUE_LABEL, f"Labels: {', '.join(label_names)}")
 
-        # Add any additional evidence passed in
-        if evidence:
-            evidence_list.extend(evidence)
-
-        return evidence_list
+        for item in evidence or []:
+            try:
+                if isinstance(item, Evidence):
+                    parsed = item
+                elif isinstance(item, dict):
+                    parsed = Evidence.model_validate(item)
+                else:
+                    continue
+                if parsed.evidence_id not in {e.evidence_id for e in items}:
+                    items.append(parsed)
+            except Exception:
+                # Malformed external evidence is not passed to the LLM.
+                continue
+        return items
 
     def _extract_evidence_ids(self, evidence_list: list[Evidence]) -> list[str]:
-        """Extract evidence IDs from evidence list."""
-        return [e.evidence_id for e in evidence_list]
+        return [item.evidence_id for item in evidence_list]
 
-    def _build_prompt(self, agent_input) -> str:
-        """Build the prompt from issue data and evidence."""
+    def _build_prompt(self, agent_input: Any, evidence_list: list[Evidence] | None = None) -> str:
         issue = agent_input.issue
-        evidence = getattr(agent_input, 'evidence', None)
-
-        # Build evidence objects
-        evidence_list = self._build_evidence(issue, evidence)
-        evidence_ids = self._extract_evidence_ids(evidence_list)
-
-        # Build evidence summary for prompt
-        evidence_summary = []
-        for ev in evidence_list:
-            evidence_summary.append(f"[{ev.evidence_id}] {ev.evidence_type}: {ev.excerpt or ev.content[:100]}")
-
-        prompt_parts = [
+        evidence_list = evidence_list if evidence_list is not None else self._build_evidence(
+            issue, getattr(agent_input, "evidence", None)
+        )
+        lines = [
             "ORIGINAL ISSUE:",
             f"Title: {issue.get('title', 'N/A')}",
             f"Description: {issue.get('body', issue.get('description', 'N/A'))}",
             f"State: {issue.get('state', 'N/A')}",
-            f"Labels: {', '.join(issue.get('labels', [])) or 'None'}",
+            f"Labels: {', '.join(str(x.get('name', '')) if isinstance(x, dict) else str(x) for x in issue.get('labels', [])) or 'None'}",
             f"Author: {issue.get('author', 'N/A')}",
-            f"Created: {issue.get('created_at', 'N/A')}",
+            "",
+            "AVAILABLE EVIDENCE:",
         ]
+        lines.extend(
+            f"[{item.evidence_id}] {item.evidence_type.value}: {item.excerpt or item.content[:200]}"
+            for item in evidence_list
+        )
+        lines.extend([
+            "",
+            "INSTRUCTIONS:",
+            "1. Classify the issue and explain its likely impact.",
+            "2. Use only the evidence IDs listed above.",
+            "3. Distinguish observed symptoms from assumptions.",
+            "4. Report missing information and issues encountered.",
+            "5. Return JSON matching the schema exactly.",
+        ])
+        return "\n".join(lines)
 
-        if evidence_summary:
-            prompt_parts.append("")
-            prompt_parts.append("AVAILABLE EVIDENCE:")
-            prompt_parts.extend(evidence_summary)
-            prompt_parts.append("")
-            prompt_parts.append(f"Available Evidence IDs: {', '.join(evidence_ids)}")
+    def _validate_output(
+        self, raw_output: dict[str, Any], evidence_ids: set[str]
+    ) -> tuple[dict[str, Any], list[str]]:
+        output = dict(raw_output) if isinstance(raw_output, dict) else {}
+        issues: list[str] = []
+        defaults: dict[str, Any] = {
+            "category": "unknown", "severity": "medium", "priority": "P2",
+            "summary": "Triage output incomplete", "symptoms": [],
+            "potential_impact": "Unknown", "supporting_evidence_ids": [],
+            "confidence": 0.5, "missing_information": [],
+            "issues_encountered": [],
+        }
+        for field, default in defaults.items():
+            if field not in output or output[field] is None:
+                issues.append(f"Missing or null required field: {field}")
+                output[field] = default
 
-        if issue.get("comments"):
-            prompt_parts.append("Comments (raw):")
-            for c in issue["comments"][:5]:
-                prompt_parts.append(f"  - {c.get('author')}: {c.get('body', '')[:200]}")
+        if output["severity"] not in {"critical", "high", "medium", "low"}:
+            issues.append(f"Invalid severity: {output['severity']}")
+            output["severity"] = "medium"
+        if output["priority"] not in {"P0", "P1", "P2", "P3"}:
+            issues.append(f"Invalid priority: {output['priority']}")
+            output["priority"] = "P2"
 
-        prompt_parts.append("")
-        prompt_parts.append("INSTRUCTIONS:")
-        prompt_parts.append("1. Analyze the issue and classify it.")
-        prompt_parts.append("2. Reference specific evidence IDs in your supporting_evidence_ids field.")
-        prompt_parts.append("3. Only use evidence IDs that were provided in the Available Evidence IDs list.")
-        prompt_parts.append("4. Do not invent evidence, severity, impact, or affected components.")
-        prompt_parts.append("5. Report missing information and any issues encountered.")
-        prompt_parts.append("6. Return valid JSON matching the schema exactly.")
+        for field in ("symptoms", "supporting_evidence_ids", "missing_information", "issues_encountered"):
+            if not isinstance(output[field], list):
+                issues.append(f"{field} must be a list")
+                output[field] = []
 
-        return "\n".join(prompt_parts)
+        try:
+            confidence = float(output["confidence"])
+            if not 0.0 <= confidence <= 1.0:
+                issues.append(f"Confidence out of range [0,1]: {confidence}")
+                confidence = min(1.0, max(0.0, confidence))
+            output["confidence"] = confidence
+        except (TypeError, ValueError, OverflowError):
+            issues.append(f"Invalid confidence value: {output['confidence']}")
+            output["confidence"] = 0.5
 
-    def _validate_output(self, raw_output: dict[str, Any], evidence_ids: set[str]) -> tuple[dict, list[str]]:
-        """Validate and repair triage output."""
-        issues = []
+        valid_ids = []
+        for evidence_id in output["supporting_evidence_ids"]:
+            if evidence_id in evidence_ids:
+                valid_ids.append(evidence_id)
+            else:
+                issues.append(f"Referenced evidence ID not found: {evidence_id}")
+        output["supporting_evidence_ids"] = list(dict.fromkeys(valid_ids))
+        return output, issues
 
-        # Validate required fields
-        required_fields = ["category", "severity", "priority", "summary", "symptoms", "potential_impact", "supporting_evidence_ids", "confidence"]
-        for field in required_fields:
-            if field not in raw_output:
-                issues.append(f"Missing required field: {field}")
-                raw_output[field] = None if field != "symptoms" else []
-
-        # Validate severity enum
-        if raw_output.get("severity") not in ["critical", "high", "medium", "low"]:
-            issues.append(f"Invalid severity: {raw_output.get('severity')}")
-            raw_output["severity"] = "medium"
-
-        # Validate priority enum
-        if raw_output.get("priority") not in ["P0", "P1", "P2", "P3"]:
-            issues.append(f"Invalid priority: {raw_output.get('priority')}")
-            raw_output["priority"] = "P2"
-
-        # Validate confidence bounds
-        confidence = raw_output.get("confidence")
-        if confidence is not None:
-            try:
-                conf_val = float(confidence)
-                if not (0.0 <= conf_val <= 1.0):
-                    issues.append(f"Confidence out of range [0,1]: {confidence}")
-                    raw_output["confidence"] = max(0.0, min(1.0, conf_val))
-            except (ValueError, TypeError):
-                issues.append(f"Invalid confidence value: {confidence}")
-                raw_output["confidence"] = 0.5
+    def run(self, issue: dict[str, Any] | TriageInput, evidence: list[Any] | None = None) -> dict[str, Any]:
+        """Run triage; accepts both the current issue/evidence API and TriageInput."""
+        if isinstance(issue, TriageInput):
+            agent_input = issue
+            issue_data = agent_input.issue
+            supplied_evidence = agent_input.evidence
         else:
-            raw_output["confidence"] = 0.5
+            issue_data = issue
+            supplied_evidence = evidence or []
+            agent_input = TriageInput(issue_data, supplied_evidence)
 
-        # Validate supporting evidence IDs
-        supporting_ids = raw_output.get("supporting_evidence_ids", [])
-        if not isinstance(supporting_ids, list):
-            issues.append("supporting_evidence_ids must be a list")
-            raw_output["supporting_evidence_ids"] = []
-        else:
-            # Validate each evidence ID exists
-            for eid in supporting_ids:
-                if eid not in evidence_ids:
-                    issues.append(f"Referenced evidence ID not found: {eid}")
+        evidence_list = self._build_evidence(issue_data, supplied_evidence)
+        evidence_ids = {item.evidence_id for item in evidence_list}
+        prompt = self._build_prompt(agent_input, evidence_list)
 
-        # Ensure missing_information and issues_encountered are lists
-        for field in ["missing_information", "issues_encountered"]:
-            if field not in raw_output or not isinstance(raw_output[field], list):
-                raw_output[field] = []
-                if field not in raw_output:
-                    issues.append(f"Missing field: {field}")
-
-        return raw_output, issues
-
-    def run(self, issue: dict[str, Any], evidence: list | None = None) -> dict[str, Any]:
-        """Analyze the issue and return triage results as AgentOutput.
-
-        Args:
-            issue: The issue to triage
-            evidence: Optional list of evidence (Evidence objects or dicts)
-
-        Returns:
-            AgentOutput dict with standardized format
-        """
-        # Build evidence for validation
-        evidence_list = self._build_evidence(issue, evidence)
-        evidence_ids = set()
-        for e in evidence_list:
-            if hasattr(e, 'evidence_id'):
-                evidence_ids.add(e.evidence_id)
-            elif isinstance(e, dict) and 'evidence_id' in e:
-                evidence_ids.add(e['evidence_id'])
-
-        # Build prompt - handle both new and legacy call patterns
-        if hasattr(agent_input, 'issue') if 'agent_input' in locals() else False:
-            prompt = self._build_prompt(agent_input)
-        else:
-            # Legacy compatibility: build prompt directly from issue
-            agent_input_obj = type('AgentInput', (), {'issue': issue, 'evidence': evidence or []})()
-            prompt = self._build_prompt(agent_input_obj)
-
-        # Call LLM
-        messages = [{"role": "user", "content": prompt}]
         try:
             raw_output = self._conversation.structured_response(
-                messages=messages,
+                messages=[{"role": "user", "content": prompt}],
                 schema=TRIAGE_JSON_SCHEMA,
                 system_prompt=TRIAGE_SYSTEM_PROMPT,
             )
-        except Exception as e:
-            return {
-                "agent_name": "TriageAgent",
-                "execution_status": "failed",
-                "structured_output": {},
-                "referenced_evidence_ids": [],
-                "missing_information": [f"LLM call failed: {str(e)}"],
-                "issues_encountered": [str(e)],
-                "recommended_next_action": "Retry agent or check LLM connectivity",
-            }
+        except Exception as exc:
+            return AgentOutput(
+                agent_name=self.agent_name,
+                execution_status=ExecutionStatus.FAILED,
+                missing_information=[f"LLM call failed: {exc}"],
+                issues_encountered=[str(exc)],
+                recommended_next_action="Retry agent or check LLM connectivity",
+            ).model_dump()
 
-        # Validate and repair
-        evidence_ids = set()
-        for e in self._build_evidence(issue, evidence):
-            if hasattr(e, 'evidence_id'):
-                evidence_ids.add(e.evidence_id)
-            elif isinstance(e, dict) and 'evidence_id' in e:
-                evidence_ids.add(e['evidence_id'])
-
-        validated_output, issues = self._validate_output(raw_output, evidence_ids)
-
-        # Convert to AgentOutput
-        evidence_ids_referenced = raw_output.get("supporting_evidence_ids", [])
-        valid_evidence_ids = [eid for eid in evidence_ids_referenced if eid in evidence_ids]
-
-        # Build AgentOutput model internally for validation/structure
+        validated, issues = self._validate_output(raw_output, evidence_ids)
+        valid_refs = validated["supporting_evidence_ids"]
         agent_output = AgentOutput(
-            agent_name="TriageAgent",
-            execution_status=ExecutionStatus.SUCCESS if not issues else ExecutionStatus.PARTIAL,
-            structured_output=validated_output,
-            referenced_evidence_ids=valid_evidence_ids,
-            missing_information=raw_output.get("missing_information", []),
-            issues_encountered=issues,
-            recommended_next_action="Proceed to investigation" if not issues else "Review issues and re-run triage",
-        )
-
-        # Convert to dict using model_dump
-        output_dict = agent_output.model_dump()
-
-        # Add legacy fields at top level for backward compatibility
-        output_dict.update({
-            "category": validated_output.get("category"),
-            "severity": validated_output.get("severity"),
-            "priority": validated_output.get("priority"),
-            "summary": validated_output.get("summary"),
-            "symptoms": validated_output.get("symptoms", []),
-            "potential_impact": validated_output.get("potential_impact", ""),
-            "supporting_evidence": validated_output.get("supporting_evidence_ids", []),
-            "confidence": validated_output.get("confidence", 0.5),
+            agent_name=self.agent_name,
+            execution_status=ExecutionStatus.PARTIAL if issues else ExecutionStatus.SUCCESS,
+            structured_output=validated,
+            referenced_evidence_ids=valid_refs,
+            missing_information=validated["missing_information"],
+            issues_encountered=issues + validated["issues_encountered"],
+            recommended_next_action="Review triage validation issues" if issues else "Proceed to investigation",
+        ).model_dump()
+        agent_output.update({
+            "category": validated["category"],
+            "severity": validated["severity"],
+            "priority": validated["priority"],
+            "summary": validated["summary"],
+            "symptoms": validated["symptoms"],
+            "potential_impact": validated["potential_impact"],
+            "supporting_evidence": valid_refs,
+            "supporting_evidence_ids": valid_refs,
+            "confidence": validated["confidence"],
+            "missing_information": validated["missing_information"],
+            "issues_encountered": agent_output["issues_encountered"],
         })
-
-        return output_dict
-
-
-# Backward compatibility - keep the original TRIAGE_SYSTEM_PROMPT and TRIAGE_JSON_SCHEMA for existing tests
-TRIAGE_SYSTEM_PROMPT = """You are the Triage Agent for AEGIS, an enterprise AI investigation copilot.
-Your job is to analyze incoming issues (GitHub issues, customer complaints, etc.) and classify them.
-
-You must return a JSON object with EXACTLY these fields:
-{
-  "category": "string",          // e.g., "bug", "feature_request", "security", "performance", "usability", "documentation", "infrastructure"
-  "severity": "string",          // "critical", "high", "medium", "low"
-  "priority": "string",          // "P0", "P1", "P2", "P3"
-  "summary": "string",           // One-sentence summary of the issue
-  "symptoms": ["string"],        // Observable symptoms/behaviors
-  "potential_impact": "string",  // Business/technical impact if unresolved
-  "supporting_evidence": ["string"], // Specific quotes/references from the issue
-  "confidence": "number"         // 0.0 to 1.0
-}"""
-
-TRIAGE_JSON_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "category": {"type": "string"},
-        "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
-        "priority": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]},
-        "summary": {"type": "string"},
-        "symptoms": {"type": "array", "items": {"type": "string"}},
-        "potential_impact": {"type": "string"},
-        "supporting_evidence": {"type": "array", "items": {"type": "string"}},
-        "confidence": {"type": "number", "minimum": 0.0, "maximum": 1.0}
-    },
-    "required": ["category", "severity", "priority", "summary", "symptoms", "potential_impact", "supporting_evidence", "confidence"],
-    "additionalProperties": False
-}
+        return agent_output
 
 
 class TriageAgentLegacy:
-    """Legacy wrapper for backward compatibility with existing tests."""
+    """Legacy wrapper retained for callers using the original output schema."""
 
     def __init__(self, conversation: ConversationService) -> None:
         self._conversation = conversation
 
     def run(self, issue: dict[str, Any]) -> dict[str, Any]:
-        """Analyze the issue and return triage results (legacy format)."""
-        prompt_parts = [
+        prompt = "\n".join([
             f"Title: {issue.get('title', 'N/A')}",
             f"Description: {issue.get('body', issue.get('description', 'N/A'))}",
             f"State: {issue.get('state', 'N/A')}",
-            f"Labels: {', '.join(issue.get('labels', [])) or 'None'}",
+            f"Labels: {', '.join(str(x) for x in issue.get('labels', [])) or 'None'}",
             f"Author: {issue.get('author', 'N/A')}",
             f"Created: {issue.get('created_at', 'N/A')}",
-        ]
-
-        if issue.get("comments"):
-            prompt_parts.append("Comments:")
-            for c in issue["comments"][:5]:
-                prompt_parts.append(f"  - {c.get('author')}: {c.get('body', '')[:200]}")
-
-        user_message = "\n".join(prompt_parts)
-
-        messages = [{"role": "user", "content": user_message}]
-        result = self._conversation.structured_response(messages, TRIAGE_JSON_SCHEMA, TRIAGE_SYSTEM_PROMPT)
-        return result
+        ])
+        return self._conversation.structured_response(
+            [{"role": "user", "content": prompt}],
+            TRIAGE_LEGACY_JSON_SCHEMA,
+            TRIAGE_LEGACY_SYSTEM_PROMPT,
+        )

@@ -1,29 +1,28 @@
 """Common evidence models for AEGIS investigation system."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
+from hashlib import sha256
 from typing import Any, Optional
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class SourcePlatform(str, Enum):
-    """Supported source platforms."""
-
     GITHUB = "github"
     GITLAB = "gitlab"
     MANUAL = "manual"
+    AEGIS = "aegis"
     UNKNOWN = "unknown"
 
 
 class EvidenceType(str, Enum):
-    """Types of evidence that can be collected."""
-
     ISSUE_BODY = "issue_body"
     ISSUE_COMMENT = "issue_comment"
     ISSUE_LABEL = "issue_label"
     ISSUE_TITLE = "issue_title"
+    TRIAGE_OUTPUT = "triage_output"
     COMMIT_MESSAGE = "commit_message"
     FILE_CONTENT = "file_content"
     LOG_EXCERPT = "log_excerpt"
@@ -36,8 +35,6 @@ class EvidenceType(str, Enum):
 
 
 class FindingType(str, Enum):
-    """Classification of a finding."""
-
     FACT = "fact"
     OBSERVATION = "observation"
     HYPOTHESIS = "hypothesis"
@@ -45,12 +42,21 @@ class FindingType(str, Enum):
 
 
 class ExecutionStatus(str, Enum):
-    """Agent execution status."""
-
     SUCCESS = "success"
     PARTIAL = "partial"
     FAILED = "failed"
     SKIPPED = "skipped"
+
+
+def stable_evidence_id(
+    platform: str,
+    source_id: str,
+    evidence_type: str,
+    content: str,
+) -> str:
+    """Create a deterministic ID for the same source evidence across agents."""
+    raw = "\x1f".join((platform, source_id, evidence_type, content))
+    return f"ev-{sha256(raw.encode('utf-8')).hexdigest()[:12]}"
 
 
 class SourceRef(BaseModel):
@@ -72,30 +78,26 @@ class Evidence(BaseModel):
     evidence_type: EvidenceType
     content: str
     excerpt: Optional[str] = None
-    retrieval_timestamp: datetime = Field(default_factory=datetime.utcnow)
+    retrieval_timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
     source_timestamp: Optional[datetime] = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("content")
     @classmethod
-    def content_not_empty(cls, v: str) -> str:
-        if not v or not v.strip():
+    def content_not_empty(cls, value: str) -> str:
+        if not value or not value.strip():
             raise ValueError("Evidence content cannot be empty")
-        return v
+        return value
 
-    @field_validator("excerpt")
-    @classmethod
-    def excerpt_from_content(cls, v: Optional[str], info) -> Optional[str]:
-        if v is None:
-            # Use model_fields to get content if available
-            # This validator runs before content is validated, so we can't access it via info
-            pass
-        return v
-
-    def model_post_init(self, __context: Any) -> None:
-        """Generate excerpt from content if not provided."""
-        if self.excerpt is None and self.content:
-            self.excerpt = self.content[:200] + ("..." if len(self.content) > 200 else "")
+    @model_validator(mode="after")
+    def create_excerpt(self) -> "Evidence":
+        if self.excerpt is None:
+            self.excerpt = self.content[:200] + (
+                "..." if len(self.content) > 200 else ""
+            )
+        return self
 
 
 class Finding(BaseModel):
@@ -110,40 +112,26 @@ class Finding(BaseModel):
 
     @field_validator("description")
     @classmethod
-    def description_not_empty(cls, v: str) -> str:
-        if not v or not v.strip():
+    def description_not_empty(cls, value: str) -> str:
+        if not value or not value.strip():
             raise ValueError("Finding description cannot be empty")
-        return v
+        return value
 
-    @field_validator("supporting_evidence_ids")
+    @field_validator("supporting_evidence_ids", "contradicting_evidence_ids")
     @classmethod
-    def no_duplicate_evidence(cls, v: list[str]) -> list[str]:
-        seen = set()
-        for eid in v:
-            if eid in seen:
-                raise ValueError(f"Duplicate evidence ID in supporting evidence: {eid}")
-            seen.add(eid)
-        return v
-
-    @field_validator("contradicting_evidence_ids")
-    @classmethod
-    def no_duplicate_contradicting(cls, v: list[str]) -> list[str]:
-        seen = set()
-        for eid in v:
-            if eid in seen:
-                raise ValueError(f"Duplicate evidence ID in contradicting evidence: {eid}")
-            seen.add(eid)
-        return v
+    def no_duplicate_evidence(cls, values: list[str]) -> list[str]:
+        if len(values) != len(set(values)):
+            raise ValueError("Duplicate evidence IDs are not allowed")
+        return values
 
     def validate_evidence_refs(self, available_evidence_ids: set[str]) -> list[str]:
-        """Validate that all referenced evidence IDs exist."""
         errors = []
-        for eid in self.supporting_evidence_ids:
-            if eid not in available_evidence_ids:
-                errors.append(f"Supporting evidence ID not found: {eid}")
-        for eid in self.contradicting_evidence_ids:
-            if eid not in available_evidence_ids:
-                errors.append(f"Contradicting evidence ID not found: {eid}")
+        for evidence_id in self.supporting_evidence_ids:
+            if evidence_id not in available_evidence_ids:
+                errors.append(f"Supporting evidence ID not found: {evidence_id}")
+        for evidence_id in self.contradicting_evidence_ids:
+            if evidence_id not in available_evidence_ids:
+                errors.append(f"Contradicting evidence ID not found: {evidence_id}")
         return errors
 
 
@@ -157,12 +145,13 @@ class AgentOutput(BaseModel):
     missing_information: list[str] = Field(default_factory=list)
     issues_encountered: list[str] = Field(default_factory=list)
     recommended_next_action: Optional[str] = None
-    execution_timestamp: datetime = Field(default_factory=datetime.utcnow)
+    execution_timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
 
     def validate_evidence_refs(self, available_evidence_ids: set[str]) -> list[str]:
-        """Validate that all referenced evidence IDs exist."""
-        errors = []
-        for eid in self.referenced_evidence_ids:
-            if eid not in available_evidence_ids:
-                errors.append(f"Referenced evidence ID not found: {eid}")
-        return errors
+        return [
+            f"Referenced evidence ID not found: {evidence_id}"
+            for evidence_id in self.referenced_evidence_ids
+            if evidence_id not in available_evidence_ids
+        ]
