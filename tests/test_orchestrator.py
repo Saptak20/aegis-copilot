@@ -250,5 +250,213 @@ class TestOrchestrator(unittest.TestCase):
             self.assertIn("not in PENDING state", str(ctx.exception))
 
 
+    @patch('aegis.orchestrator.engine.AnthropicProvider')
+    def test_approval_not_required_allows_execution(self, mock_provider_class):
+        """Test that approval_required=false allows execution without approval."""
+        mock_provider = Mock()
+        mock_provider_class.return_value = mock_provider
+
+        with patch('aegis.orchestrator.engine.ConversationService') as mock_convo_class:
+            # Create a mock conversation that returns approval_required = False
+            mock_convo = Mock()
+
+            # First call to structured_response (Triage) returns normal
+            # Second call (Investigation) returns normal
+            # Third call (Router) returns normal
+            # Fourth call (Action) returns approval_required = False
+            call_count = [0]
+            def mock_structured_response(messages, schema, system_prompt=None):
+                call_count[0] += 1
+                call_num = call_count[0]
+
+                # Check which agent is calling based on schema
+                required_fields = schema.get("required", [])
+
+                if "category" in required_fields and "severity" in required_fields:
+                    # Triage agent
+                    return {
+                        "category": "bug",
+                        "severity": "high",
+                        "priority": "P1",
+                        "summary": "Test issue summary",
+                        "symptoms": ["symptom 1"],
+                        "potential_impact": "Test impact",
+                        "supporting_evidence": ["evidence 1"],
+                        "confidence": 0.9,
+                    }
+                elif "investigation_summary" in required_fields:
+                    # Investigation agent
+                    return {
+                        "investigation_summary": "Test investigation",
+                        "observed_facts": ["fact 1"],
+                        "potential_root_causes": ["cause 1"],
+                        "supporting_evidence_ids": ["ev-1"],
+                        "contradicting_evidence_ids": [],
+                        "missing_information": ["missing 1"],
+                        "recommended_investigation_steps": ["step 1"],
+                        "confidence": 0.85,
+                    }
+                elif "recommended_department" in required_fields:
+                    # Router agent
+                    return {
+                        "recommended_department": "Frontend",
+                        "routing_reason": "Test reason",
+                        "priority": "P1",
+                        "supporting_evidence_ids": ["ev-1"],
+                        "confidence": 0.9,
+                    }
+                elif "recommended_action" in required_fields:
+                    # Action agent - return approval_required = False
+                    return {
+                        "recommended_action": "No action needed",
+                        "reason": "No action needed",
+                        "responsible_department": "Engineering",
+                        "expected_outcome": "No action needed",
+                        "risks": [],
+                        "approval_required": False,
+                        "confidence": 0.9,
+                        "issues_encountered": [],
+                    }
+                return {}
+
+            mock_convo = Mock()
+            mock_convo.structured_response.side_effect = mock_structured_response
+            mock_convo_class.return_value = mock_convo
+
+            orch = Orchestrator(self.settings, self.db)
+
+            issue = {"title": "Test", "body": "Desc", "labels": [], "author": "user", "created_at": "2024-01-01", "comments": []}
+
+            # Execute - should stop at Triage
+            result = orch.run_investigation(issue, source_type="test", source_ref="test/1")
+
+            # Verify result contains the investigation with NOT_REQUIRED approval
+            self.assertIn("triage_output", result)
+            self.assertIn("investigation_output", result)
+            self.assertIn("router_output", result)
+            self.assertIn("action_output", result)
+            self.assertEqual(result["approval_status"], "NOT_REQUIRED")
+
+            # Verify Investigation, Router, and Action agents were NOT called
+            investigation = self.db.get_investigation(result["case_id"])
+            self.assertIsNone(investigation.get("investigation_output"))
+            self.assertIsNone(investigation.get("router_output"))
+            self.assertIsNone(investigation.get("action_output"))
+            self.assertIsNone(investigation.get("proposed_action"))
+            self.assertIsNone(investigation.get("final_report"))
+
+    @patch('aegis.orchestrator.engine.AnthropicProvider')
+    def test_approval_required_true_requires_approval(self, mock_provider_class):
+        """Test that approval_required=true requires approval before execution."""
+        mock_provider = Mock()
+        mock_provider_class.return_value = mock_provider
+
+        with patch('aegis.orchestrator.engine.ConversationService') as mock_convo_class:
+            mock_convo = MockConversationService()
+            mock_convo_class.return_value = mock_convo
+
+            orch = Orchestrator(self.settings, self.db)
+
+            issue = {"title": "Test", "body": "Desc", "labels": [], "author": "user", "created_at": "2024-01-01", "comments": []}
+            result = orch.run_investigation(issue, source_type="test", source_ref="test/1")
+            case_id = result["case_id"]
+
+            # Should be PENDING
+            self.assertEqual(result["approval_status"], "PENDING")
+
+            # Try to execute without approval - should fail
+            with self.assertRaises(ValueError) as ctx:
+                orch.execute_action(case_id)
+            self.assertIn("not approved or not requiring approval", str(ctx.exception))
+
+            # Approve and then execute
+            orch.approve_investigation(case_id, "Approved")
+            executed = orch.execute_action(case_id)
+            self.assertEqual(executed["execution_status"], "EXECUTED")
+
+    @patch('aegis.orchestrator.engine.AnthropicProvider')
+    def test_reject_workflow_blocks_execution(self, mock_provider_class):
+        """Test that rejected investigations cannot be executed."""
+        mock_provider = Mock()
+        mock_provider_class.return_value = mock_provider
+
+        with patch('aegis.orchestrator.engine.ConversationService') as mock_convo_class:
+            mock_convo = MockConversationService()
+            mock_convo_class.return_value = mock_convo
+
+            orch = Orchestrator(self.settings, self.db)
+
+            issue = {"title": "Test", "body": "Desc", "labels": [], "author": "user", "created_at": "2024-01-01", "comments": []}
+            result = orch.run_investigation(issue)
+            case_id = result["case_id"]
+
+            # Reject
+            rejected = orch.reject_investigation(case_id, "Not valid")
+            self.assertEqual(rejected["approval_status"], "REJECTED")
+
+            # Try to execute - should fail
+            with self.assertRaises(ValueError) as ctx:
+                orch.execute_action(case_id)
+            self.assertIn("not approved or not requiring approval", str(ctx.exception))
+
+    @patch('aegis.orchestrator.engine.AnthropicProvider')
+    def test_approval_not_required_allows_execution(self, mock_provider_class):
+        """Test that approval_required=false allows execution without approval."""
+        mock_provider = Mock()
+        mock_provider_class.return_value = mock_provider
+
+        with patch('aegis.orchestrator.engine.ConversationService') as mock_convo_class:
+            mock_convo = Mock()
+            mock_convo.structured_response.return_value = {
+                "recommended_action": "No action needed",
+                "reason": "No action needed",
+                "responsible_department": "Engineering",
+                "expected_outcome": "No action needed",
+                "risks": [],
+                "approval_required": False,
+                "confidence": 0.9,
+                "issues_encountered": [],
+            }
+            mock_convo_class.return_value = mock_convo
+
+            orch = Orchestrator(self.settings, self.db)
+
+            issue = {"title": "Test", "body": "Desc", "labels": [], "author": "user", "created_at": "2024-01-01", "comments": []}
+            result = orch.run_investigation(issue, source_type="test", source_ref="test/1")
+
+            # Should be NOT_REQUIRED
+            self.assertEqual(result["approval_status"], "NOT_REQUIRED")
+            self.assertEqual(result["proposed_action"]["approval_required"], False)
+
+            # Should be able to execute without approval
+            executed = orch.execute_action(result["case_id"])
+            self.assertEqual(executed["execution_status"], "EXECUTED")
+            self.assertEqual(executed["approval_status"], "NOT_REQUIRED")
+
+    @patch('aegis.orchestrator.engine.AnthropicProvider')
+    def test_duplicate_execution_blocked(self, mock_provider_class):
+        """Test that duplicate execution is blocked."""
+        mock_provider = Mock()
+        mock_provider_class.return_value = mock_provider
+
+        with patch('aegis.orchestrator.engine.ConversationService') as mock_convo_class:
+            mock_convo = MockConversationService()
+            mock_convo_class.return_value = mock_convo
+
+            orch = Orchestrator(self.settings, self.db)
+
+            issue = {"title": "Test", "body": "Desc", "labels": [], "author": "user", "created_at": "2024-01-01", "comments": []}
+            result = orch.run_investigation(issue, source_type="test", source_ref="test/1")
+            case_id = result["case_id"]
+
+            # Approve and execute
+            orch.approve_investigation(case_id, "Approved")
+            orch.execute_action(case_id)
+
+            # Try duplicate execute - should fail
+            with self.assertRaises(ValueError) as ctx:
+                orch.execute_action(case_id)
+            self.assertIn("already been executed", str(ctx.exception))
+
 if __name__ == "__main__":
     unittest.main()

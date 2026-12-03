@@ -210,17 +210,20 @@ class Orchestrator:
             })
 
             # Step 5: Prepare proposed action for approval
+            approval_required = action_result.get("approval_required", True)
             proposed_action = {
                 "recommended_action": action_result.get("recommended_action"),
                 "reason": action_result.get("reason"),
                 "responsible_department": action_result.get("responsible_department"),
                 "expected_outcome": action_result.get("expected_outcome"),
                 "risks": action_result.get("risks", []),
-                "approval_required": action_result.get("approval_required", True),
+                "approval_required": approval_required,
             }
+            # Set approval status based on whether human approval is required
+            initial_approval_status = "PENDING" if approval_required else "NOT_REQUIRED"
             self._db.update_investigation(case_id, {
                 "proposed_action": proposed_action,
-                "approval_status": "PENDING",
+                "approval_status": "PENDING" if approval_required else "NOT_REQUIRED",
             })
 
             # Generate final report
@@ -279,8 +282,9 @@ class Orchestrator:
         if not investigation:
             raise ValueError(f"Investigation {case_id} not found")
 
-        if investigation.get("approval_status") != "APPROVED":
-            raise ValueError(f"Investigation {case_id} is not APPROVED (current: {investigation.get('approval_status')})")
+        approval_status = investigation.get("approval_status")
+        if approval_status not in ("APPROVED", "NOT_REQUIRED"):
+            raise ValueError(f"Investigation {case_id} is not approved or not requiring approval (current: {approval_status})")
 
         if investigation.get("execution_status") == "EXECUTED":
             raise ValueError(f"Investigation {case_id} has already been executed")
@@ -368,8 +372,8 @@ class Orchestrator:
 ---
 
 ## 5. Approval Status
-**Status:** PENDING
-**Note:** This investigation requires human approval before any action can be taken.
+**Status:** {get_field(action, 'approval_status', 'PENDING')}
+**Note:** {get_field(action, 'approval_note', 'This investigation requires human approval before any action can be taken.')}
 
 ---
 
